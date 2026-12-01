@@ -23,6 +23,10 @@ Run the audit after every reseed. A new warning is fine only when the audit adde
 
 ## Conventions
 - **Commits** start with `phase-14:` and say what changed in plain words. Never put an AI model's name in code, commits or docs.
+- **Finished work goes live.** The owner asked (2026-12-01) that changes push through without a pull request. Vercel
+  deploys production from the repository's default branch on every push. When a change passes types, tests and the
+  build, commit it and push it to the default branch as well as the session's own branch (fast-forward only: fetch
+  first, and merge rather than force if the default branch has moved). Then check that the Vercel deploy succeeded.
 - **Tests with every change.** Pure logic goes in `src/lib/` with a test in `test/`.
 - **Missing is not zero.** Record a college's or the owner's figure with its source and date. Label the model's own
   inferences as inferred, on the record and in the audit doc. Never fill a gap with a made-up number.
