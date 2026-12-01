@@ -36,6 +36,10 @@ export const CALENDAR_FILES: Record<string, string> = {
   // the catalog's page and the WS/FCS-hosted copy); the 10-week summer end and the faculty days of August were not found and
   // are not seeded.
   "Forsyth Technical Community College": "forsyth.txt",
+  // Gaston: Fall 2026, Spring 2027 and Summer 2027 from the college's 2026–27 calendar page (read 2026-12-01 through a fetch that
+  // paraphrases labels: the dates are the page's, the wording is not verbatim). The page names no holiday ("College Closed:
+  // Holiday"), lists no exam days and prints the spring graduation as TBD; the summer's last day (Aug 5) is a session row.
+  "Gaston College": "gaston.txt",
 };
 
 export async function seedAcademicCalendars(prisma: PrismaClient, dir: string): Promise<Record<string, { events: number; starts: number; ends: number; sessions: number; holidays: number; anchors: string; warnings: number }>> {

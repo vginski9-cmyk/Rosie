@@ -471,6 +471,7 @@ async function seedOfferingStudents(pins: { program: string; cohort: string; wit
     "Craven Community College": { counties: ["Craven", "Craven", "Craven", "Pamlico", "Jones"], cities: { Craven: "New Bern", Pamlico: "Bayboro", Jones: "Trenton" } },
     "Pitt Community College": { counties: ["Pitt", "Pitt", "Pitt", "Pitt", "Greene"], cities: { Pitt: "Greenville", Greene: "Snow Hill" } },
     "Forsyth Technical Community College": { counties: ["Forsyth", "Forsyth", "Forsyth", "Forsyth", "Stokes"], cities: { Forsyth: "Winston-Salem", Stokes: "King" } },
+    "Gaston College": { counties: ["Gaston", "Gaston", "Gaston", "Gaston", "Lincoln"], cities: { Gaston: "Gastonia", Lincoln: "Lincolnton" } },
     "College of The Albemarle": { counties: ["Pasquotank", "Pasquotank", "Camden", "Currituck", "Chowan", "Dare", "Perquimans"], cities: { Pasquotank: "Elizabeth City", Camden: "Camden", Currituck: "Currituck", Chowan: "Edenton", Dare: "Manteo", Perquimans: "Hertford" } },
   };
   const pickW = <T,>(arr: readonly T[], weights: number[], x: number): T => { const tot = weights.reduce((a, b) => a + b, 0); let r = (x % 1000) / 1000 * tot; for (let i = 0; i < arr.length; i++) { r -= weights[i]; if (r < 0) return arr[i]; } return arr[arr.length - 1]; };
@@ -1193,6 +1194,8 @@ async function main() {
     "College of The Albemarle": { address: "1208 N Road St", city: "Elizabeth City", state: "NC", zip: "27909" },
     // Forsyth Tech's Main Campus (the Electrical Systems Technology program pages' address; the lab building is not published).
     "Forsyth Technical Community College": { address: "2100 Silas Creek Pkwy", city: "Winston-Salem", state: "NC", zip: "27103" },
+    // Gaston College's Dallas Campus (its locations page); Computer-Integrated Machining is in the Center for Advanced Manufacturing there (870 Gastonia Technology Pkwy).
+    "Gaston College": { address: "201 Highway 321 South", city: "Dallas", state: "NC", zip: "28034" },
   };
   for (const inst of await prisma.institution.findMany({ where: { id: { not: sandhills.id } }, select: { id: true, name: true } })) await seedGeography(prisma, inst.id, CAMPUS_ADDRESS[inst.name]);
   console.log("other campuses:", await seedOtherCampuses(prisma));

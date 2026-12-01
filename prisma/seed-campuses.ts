@@ -35,6 +35,13 @@ export const OTHER_CAMPUSES: Record<string, { name: string; address: string; cit
     { name: "Stokes County Center", address: "1165 Dodgetown Rd", city: "Walnut Cove", state: "NC", zip: "27052", notes: "The Stokes County center at Walnut Cove." },
     { name: "Northwest Forsyth Center", address: "3111 Big Oaks Dr", city: "King", state: "NC", zip: "27021", notes: "The northwest Forsyth County center at King." },
   ],
+  "Gaston College": [
+    // The college's other two campuses (its locations page, 2026-12-01). Computer-Integrated Machining is taught on the Dallas
+    // Campus, in the Center for Advanced Manufacturing (870 Gastonia Technology Pkwy, in the technology park beside the campus);
+    // no machining offering was found at either of these.
+    { name: "Lincoln Campus", address: "511 S Aspen St", city: "Lincolnton", state: "NC", zip: "28092", notes: "The Lincoln County campus at Lincolnton (the locations page gives ZIP 28092; the college's 2026 Quick Facts prints 28093). No machining offering was found here." },
+    { name: "Kimbrell Campus", address: "7220 Wilkinson Blvd", city: "Belmont", state: "NC", zip: "28012", notes: "The Belmont campus, with the Textile Technology Center and the Fiber Innovation Center. No machining offering was found here." },
+  ],
   "Cape Fear Community College": [
     // The college's other locations (its site, 2026-10-22). Electrical Systems Technology is a North Campus program.
     { name: "North Campus", address: "4500 Blue Clay Rd", city: "Castle Hayne", state: "NC", zip: "28429", notes: "Electrical Systems Technology's home: its labs and the fall 2026 evening sections. McKeithan Center is Building NA; the Advanced & Emerging Technologies building holds sciences, HVAC and sustainable-technology labs." },
