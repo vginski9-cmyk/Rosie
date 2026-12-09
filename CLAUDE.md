@@ -15,7 +15,7 @@ year) through program design and the enrollment funnel down to dated sections, c
 npx tsc --noEmit -p tsconfig.json                         # types
 npx vitest run                                            # tests (841 at the last run)
 npm run db:reset                                          # rebuild and reseed the local database (~6 min)
-npx tsx scripts/audit-accuracy.ts [college]               # accuracy audit: 0 errors is the bar (73 warnings, each explained)
+npx tsx scripts/audit-accuracy.ts [college]               # accuracy audit: 0 errors is the bar (76 warnings, each explained)
 rm -rf .next && npx next build                            # production build
 SITE_PASSWORD=<your-password> npx next start -p 3133      # local server; the login uses SITE_PASSWORD
 ```
