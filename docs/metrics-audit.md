@@ -1280,3 +1280,40 @@ The owner asked about Cape Fear's nursing transition track, which "merges with t
 - A session that each student takes once across several weeks, so a rotating simulation is not shown in a single week.
 - From the program: the lengths of the NSG 313 and NSG 434 simulations; the weeks of the rotations listed above; NSG 314's and NSG 430's clinical-day counts; the acute-care and long-term-care split in NSG 302; room numbers; clinical sites and units by course; the ABSN summer term's dates; the load of part-time faculty; the instructional workbook behind the sample sheet; the 2027–2030 targets (the goal stays the 150-a-year placeholder).
 - No UNCW offerings are scheduled, as before.
+
+### Talent pipeline: a Capacity tab that reads offerings together — merged, grouped, trended, split by learner and set against the goal (2026-12-09)
+
+**What the owner said:** "I need your help building out a talent pipeline analytics page within the capacity side of things, so we can see cohort-level performance and join and merge and have advanced analytics with all of the data we're working with." With it, a slide: target against actual for two occupations, a pale track for the annual cohort target and a filled bar for the actual at each stage, "no data" where there is none, the plan's conversion between rows, regional pipeline utilization (productive grads ÷ enrollment capacity) target → actual, and total enrollment capacity underneath.
+
+**The rule built.** A new tab, **Capacity → Talent pipeline** (`/insights/pipeline`), reading the college picked in the tab strip or every college together. It adds no data: targets are each offering's stored required counts, actuals are the stored counts from learner records, seats are the offering's planned seats (else the program's maximum cohort), goals are the family's saved goal by year.
+- **Target against actual, by program family** — the slide's funnel for each family in view: the eight stages plus the enrollment-capacity row, the plan's conversion and the achieved one between rows, utilization target → actual, seats underneath. A stage nobody has reached reads "no data".
+- **Compare and merge** — one row per offering, program, family, college, year the offering ends, starting semester, status, campus or credential; counts (actual of target) or conversion rates (actual against plan), shaded by how far behind; sortable by any stage; searchable; downloadable as CSV. Ticked rows merge into one pinned funnel or pin side by side.
+- **Where the pipeline leaks** — every step with a plan rate and an actual rate, costliest first: people short of plan given who arrived at the step, and the fully productive workers that costs if the plan's later rates hold.
+- **Over time** — one stage by year or starting semester: actual against target, attainment, conversion in, utilization.
+- **Who moves through** — the learner records behind the actuals split by a coded field (race / ethnicity, sex, age band, county, residency, prior education, employment, first generation, veteran, Pell, disability): how many reached each stage and the conversion into it, with the reasons learners withdrew. Learner names are not sent to the page.
+- **The goal against the offerings** — each family's North Star goal by year beside the offerings ending that year, their seats, what they plan to deliver and the fully productive graduates on record.
+
+**The rule that makes a merged funnel honest (missing is not zero).** An offering that has not reached a stage has no actual there. A merged stage compares the actuals of the offerings that report it with the targets of those same offerings, and says how many report; a conversion rate between two stages uses only the offerings that report both; utilization's actual counts only offerings that report fully productive graduates. In a demographic split a learner is counted at a stage only if their offering reports it, and a rate with fewer than five people arriving is withheld (the learner analytics' small-cell rule). `src/lib/pipelineanalytics.ts`, pure and tested.
+
+**Readings of "join and merge", both built.** (1) Merging: any rows can be combined into one funnel. (2) Joined offerings (shared sections): a joining offering keeps its own roster, goal and pipeline, as the glossary says; the grouping "Offering, joined offerings with their host" reads the two together, and a joining offering carries a chip naming its host.
+
+**What is the model's.**
+- **The year an offering counts toward** is the year it ends (its last term's end date; the year in its name when undated) — the goal planner's own rule for "ends in the selected year". The ramp to full productivity after completion is not added.
+- **Seats the plan needs** is the enrolled target ÷ the enrollment rate in force (the offering's own, else the family's).
+- **Workers lost at a leak** assumes the plan's rates hold for every later step.
+- **A learner belongs to** the offering they enrolled in, else the one they applied to. The stored actuals count a learner in both when the two differ, so a split's totals can sit slightly under the stage actuals.
+- **In a pinned funnel's bars** the fill is drawn against the whole set's target; the like-for-like comparison is in the hover and in the table.
+
+**Also changed.** The pure "how far has this record come" functions moved from `pipelineactuals.ts` (which writes to the database) to `stagereach.ts` so the browser can use them; `pipelineactuals.ts` re-exports them and every caller is unchanged. Two glossary terms: *Merged funnel (like for like)* and *Regional pipeline utilization*.
+
+**What the page shows about the data, not fixed here.** Offerings that have not started carry actuals for interested through enrolled (the seed's dummy rosters), so a planned offering reads as fully enrolled. Outside Sandhills' graduated classes and the graduated Nurse Aide offerings, nothing reports past enrollment, so most leak and utilization figures are blank or rest on a few offerings. Colleges with no scheduled offerings (Rowan-Cabarrus, Pitt, Forsyth, Gaston, UNCW) show their placeholder goals with no offering.
+
+**Audit:** AUDIT-PENDING after a reseed (the page reads only; the seed is unchanged). The local database seeded on 2026-12-04, audited today before the reseed, gave 15 errors: three Craven offerings whose last day was 2026-12-04 still read as running. The count moved from 73 with the calendar date, as on 2026-12-01. Tests: `test/pipelineanalytics.test.ts` (14); 841 in all. Types and the production build are clean; the page was loaded in the built app for one college and for all colleges, and rows were ticked and merged.
+
+**Follow-ups, listed not done:**
+- Pinned funnels live in the page and are lost on reload; saving and naming them needs a place to store them.
+- A click-through from a stage or a slice to the learners in it (the offering page has it for one offering).
+- Per-term enrollment rows under Enrolled, as on the offering funnel.
+- The ramp from completion to full productivity when assigning an offering to a goal year.
+- Clinical seats, staffing and room load beside the pipeline (the other Capacity tabs hold them; nothing joins them to a funnel yet).
+- A cross-tab of two learner fields, and significance flags on differences between slices.

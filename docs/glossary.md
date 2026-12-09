@@ -171,6 +171,19 @@ The conversion rates between pipeline stages (enrollment rate, completion rate, 
 
 - **Where:** The goal page (family defaults); under each count box on an offering
 
+### Merged funnel (like for like)
+
+Several offerings read as one pipeline: a program, a family, a year, or any rows ticked on the Talent pipeline tab. Targets add up. An actual adds up only over the offerings that have reached that stage, and it is compared with the targets of those same offerings — an offering that has not reached a stage has no actual there, not a zero. Every merged figure says how many offerings report. A conversion rate between two stages uses only the offerings that report both.
+
+- **Not the same as:** Not a joined offering: merging is a way of reading offerings together and changes nothing about them.
+- **Where:** Capacity → Talent pipeline
+
+### Regional pipeline utilization
+
+Fully productive graduates ÷ enrollment capacity (seats in term 1): how much of what a program can seat ends up as fully productive workers in the region. The target is the plan's fully productive count over the seats the plan needs; the actual counts only offerings that report fully productive graduates.
+
+- **Where:** Capacity → Talent pipeline; the goal page
+
 ## Clinical sites and supply
 
 ### Clinical site (partner)

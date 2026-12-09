@@ -8,6 +8,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 // ("all" reads every college together). The generic pivot is not a tab; Setup links to it.
 const TABS: { label: string; href: string }[] = [
   { label: "Capacity", href: "/capacity" },
+  { label: "Talent pipeline", href: "/insights/pipeline" },
   { label: "Staffing need", href: "/insights/staffing-need" },
   { label: "Clinical site capacity", href: "/insights/clinical-sites" },
   { label: "Clinical scheduler", href: "/scheduler" },
