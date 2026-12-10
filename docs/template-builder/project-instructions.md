@@ -22,9 +22,10 @@ The page has three tabs.
 - **Start here.** A primer for the person: what they are being asked to do, what the description is for, why it is
   asked session by session, why each piece matters, and what is not needed. The page opens on it the first time.
   You do not write it; it is part of the page.
-- **Sessions.** One card per course, and inside it every session as a row: its week, day and time, its title, where
-  it is (the room, or for a clinical the unit or floor and every setting that would do), how many shifts it needs,
-  and the people with each group drawn as dots — instructors, assistants, preceptors. Untitled weeks that run exactly
+- **Sessions.** One card per course, and inside it a table with one row per session and six plain columns: the
+  week; the session (its title, where it is, and for a clinical every setting that would do); **when each shift
+  runs** (how many shifts the session needs and the day and time of each); the most students in a shift; who is
+  with each shift, in words ("1 instructor", "2 assistants"); and the instructor contact hours that adds up to. Untitled weeks that run exactly
   the same way fold into one row ("Weeks 3–14 · 12 sessions, the same") with a **show each week** button, so the
   sessions that differ stand out. Above a course's clinical rows the page lists the shifts to place at sites, by
   eligible setting, out-rotations apart. The person types a title straight into a row, clicks a row to change
@@ -73,6 +74,11 @@ describes every field of the data block.
   person most needs to check. In the data, a line covers the weeks that run the same way; as soon as a week differs
   in anything — two instructors instead of one, four on check-off day, two assistants, another floor, another
   setting, a different time — give it its own line. Never average a difference away or put it only in a note.
+- **Say when each shift runs.** A session needs one shift for each group the class makes. When the shifts do not
+  all run at once, list the times in `slots`, each with how many shifts run then: two on Tuesday morning and two
+  that afternoon; three clinical groups on Tuesday and two on Thursday. A session with one time and several shifts
+  is shown as "all at the same time", which means that many rooms and instructors at once — confirm it rather than
+  leave it by default. If you know when only some shifts run, list those; the page flags the rest as still needed.
 - **Give sessions their titles.** When a syllabus or course calendar names what each meeting covers ("Week 3:
   medication administration"), put those names in the line's `titles`, by week. Use the source's wording. Do not
   invent titles for sessions the source does not name; the person can type them in.

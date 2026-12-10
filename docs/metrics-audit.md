@@ -1454,3 +1454,25 @@ The owner asked about Cape Fear's nursing transition track, which "merges with t
 **Not verified:** a live Claude Project producing the page. **Audit:** not rerun; no seed or app code changed. Tests: 863 in all.
 
 **Follow-ups, listed not done:** the owner's question of how best to present the data for editing (answered in conversation; a choice is theirs); a later step for assigning people and their workload policies; a try-out with a real program.
+
+### Template builder: the session table — when each shift runs, the most students in a shift, who is with it, contact hours (2026-12-10)
+
+**What the owner said:** "Let's focus on the session page. I don't want a dot. I want '1 instructor'. Max capacity allowed. Total number of contact hours. It needs to be really, really clear too on when each of the shifts are needed."
+
+**The rule built** (`docs/template-builder/review-page.html`, session branch only).
+- **A table with named columns** for each of a course's class, lab and clinical sessions: Week · Session · When each shift runs · Most students in a shift · With each shift · Instructor contact hours.
+- **Words, not dots:** "1 instructor", "2 instructors", "2 assistants", "1 preceptor"; a shared person reads "0.5 assistants shared".
+- **Most students in a shift** is its own column (the session's maximum).
+- **When each shift runs** lists the shifts a session needs and the day and time of each: "4 shifts · 2 Tuesday 9 am–12 pm · 2 Tuesday 1–4 pm"; "5 shifts each week · 3 Tuesday · 2 Thursday". A session with several shifts and one time says "All 4 … at the same time". Shifts with no time are flagged in red ("4 with no time yet"), as are more times than shifts. The editor has a row per time (how many shifts, day, start, end) and "some shifts run at another time".
+- **Instructor contact hours** on every row with its arithmetic beneath (3 h × 1 × 4 shifts), totalled per block and per course.
+- **Calendar:** one tile per time, with its number of shifts.
+
+**Data and export.** A line may hold `slots` (times with a shift count each). The sessions file keeps the first time in its day and time columns and writes every time into the note; Rosie's importer has no column for the rest.
+
+**What is the model's.** Instructor contact hours = length × instructors with each shift × shifts: time in front of students, no preparation and no workload rule. A session with no stated times for its other shifts is not assumed to run them together unless it has exactly one time covering all of them, and then the page says so in words so it can be corrected. Changing the class size changes the shifts needed, so stated times can fall short or run over; the page flags either.
+
+**Tested:** `test/templatebuilder.test.ts` (27). In a browser: split a lab's four shifts across three times in the editor and saw the row, the calendar and the export follow.
+
+**Not verified:** a live Claude Project producing the page. **Audit:** not rerun; no seed or app code changed. Tests: 868 in all.
+
+**Follow-ups, listed not done:** which group is in which shift (the page says how many shifts run at a time, not which students); assistant and preceptor hours beside instructor contact hours; changing several sessions at once.

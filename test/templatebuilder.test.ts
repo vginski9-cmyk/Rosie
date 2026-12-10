@@ -13,7 +13,9 @@ const html = readFileSync(`${DIR}/review-page.html`, "utf8");
 const core = html.slice(html.indexOf("/* CORE-START"), html.indexOf("/* CORE-END */"));
 type Meeting = Record<string, unknown>;
 type Data = { classSize: number | null; workload?: unknown[]; teachingHours?: number | null; workWeek?: number | null; terms: { semester: string; starts?: string; courses: { code: string; title: string; meetings: Meeting[]; questions?: { ask: string }[] }[] }[] };
-const page = new Function(`${core}; return { HEADERS, parseWeeks, lengthOf, groupsOf, courseHours, expand, toTSV, gapsOf, splitWeek, tidy, sameButWeeks, titleOf, upgrade, shiftsOf, settingsOf, courseShifts, clinicalNeeds };`)() as {
+const page = new Function(`${core}; return { HEADERS, parseWeeks, lengthOf, groupsOf, courseHours, expand, toTSV, gapsOf, splitWeek, tidy, sameButWeeks, titleOf, upgrade, shiftsOf, settingsOf, courseShifts, clinicalNeeds, slotsOf, contactHours, courseContact };`)() as {
+  slotsOf: (m: Meeting, d: Partial<Data>) => { slots: { day: string | null; start: string | null; end: string | null; count: number | null }[]; shifts: number | null; unplaced: number | null; together: boolean };
+  contactHours: (m: Meeting, d: Partial<Data>) => number | null; courseContact: (c: { meetings: Meeting[] }, d: Partial<Data>) => Record<string, number>;
   shiftsOf: (m: Meeting, d: Partial<Data>) => number | null; settingsOf: (m: Meeting) => string[]; courseShifts: (c: { meetings: Meeting[] }, d: Partial<Data>) => Record<string, number>;
   clinicalNeeds: (c: { meetings: Meeting[] }, d: Partial<Data>) => { out: boolean; settings: string[]; sessions: number; shifts: number; hours: number; weeks: number[]; unknown: boolean }[];
   titleOf: (m: Meeting, week: number) => string; upgrade: (d: Record<string, unknown>) => Data;
@@ -147,6 +149,39 @@ describe("shifts needed and the settings that may take them", () => {
   });
 });
 
+describe("when each shift runs, and the contact hours that adds up to", () => {
+  const d = { classSize: 40 };
+  const lab = { type: "Lab", weeks: "1-6", groupSize: 10, instructors: 1, slots: [{ day: "Tue", start: "09:00", end: "12:00", count: 2 }, { day: "Tue", start: "13:00", end: "16:00", count: 2 }] };
+  it("a session lists its times, each with how many shifts run then", () => {
+    expect(page.slotsOf(lab, d)).toEqual({ slots: [{ day: "Tue", start: "09:00", end: "12:00", count: 2 }, { day: "Tue", start: "13:00", end: "16:00", count: 2 }], shifts: 4, unplaced: 0, together: false });
+    expect(page.lengthOf(lab)).toBe(3); // the length comes from the first time when the session has no window of its own
+  });
+  it("a session with one time runs all its shifts then — at the same time, which is said out loud", () => {
+    expect(page.slotsOf({ type: "Class", day: "Wed", start: "13:00", end: "14:50", groupSize: 20 }, d)).toEqual({ slots: [{ day: "Wed", start: "13:00", end: "14:50", count: 2 }], shifts: 2, unplaced: 0, together: true });
+    expect(page.slotsOf({ type: "Class", day: "Mon", start: "09:00", end: "11:50", groupSize: 40 }, d).together).toBe(false); // one shift is not "together"
+  });
+  it("shifts with no time, or more times than shifts, are a gap — and both follow the class size", () => {
+    const sim = { type: "Lab", weeks: "8", groupSize: 8, instructors: 2, slots: [{ day: "Tue", start: "08:00", end: "11:00", count: 1 }] };
+    expect([page.slotsOf(sim, d).unplaced, page.slotsOf(sim, d).together]).toEqual([4, false]);
+    expect(page.gapsOf(sim, d)).toEqual(["when 4 of the 5 shifts run"]);
+    expect(page.gapsOf(lab, { classSize: 48 })).toEqual(["when 1 of the 5 shifts run"]);
+    expect(page.gapsOf(lab, { classSize: 30 })).toEqual(["times for 1 more shifts than the 3 needed"]);
+    expect(page.slotsOf({ type: "Lab", day: "Tue" }, d)).toMatchObject({ shifts: null, unplaced: null });
+  });
+  it("instructor contact hours are the session's length × the instructors with each shift × its shifts", () => {
+    expect([page.contactHours(lab, d), page.contactHours({ ...lab, instructors: 2 }, d), page.contactHours({ ...lab, instructors: 0 }, d), page.contactHours({ ...lab, instructors: undefined }, d), page.contactHours(lab, {})]).toEqual([12, 24, 0, null, null]);
+    // The sample course: 15 classes × 2.83 · labs 12 × 6 + 24 + 30 · clinical 8 × 5 × 5 (the precepted out-rotation has no instructor).
+    expect(page.courseContact(sample.terms[0].courses[0], d)).toEqual({ Class: 42.45, Lab: 126, Clinical: 200, unknown: 0 });
+    expect(page.courseContact({ meetings: [{ type: "Lab", weeks: "1-3", groupSize: 10 }] }, d)).toEqual({ Class: 0, Lab: 0, Clinical: 0, unknown: 3 });
+  });
+  it("the file carries the first time in its columns and every time in the note; two sessions with different times are different", () => {
+    const r = imported({ classSize: 40, terms: [{ semester: "Fall", courses: [{ code: "X", title: "X", meetings: [{ ...lab, note: "Skills." }] }] }] });
+    expect(r.sessions[0]).toMatchObject({ dayOfWeek: "Tue", startTime: "09:00", lengthHours: 3, notes: "Skills. Shifts: 2 Tue 09:00-12:00; 2 Tue 13:00-16:00." });
+    expect(page.sameButWeeks(lab, { ...lab, weeks: "7" })).toBe(true);
+    expect(page.sameButWeeks(lab, { ...lab, slots: [{ day: "Tue", start: "09:00", end: "12:00", count: 4 }] })).toBe(false);
+  });
+});
+
 describe("changing one session without touching the others", () => {
   const lab = (): { meetings: Meeting[] } => ({ meetings: [{ type: "Lab", weeks: "1-7", day: "Tue", start: "09:00", end: "12:00", groupSize: 10, instructors: 1 }] });
   it("takes one week out of a run so it can differ, and leaves the rest as they were", () => {
@@ -185,7 +220,7 @@ describe("changing one session without touching the others", () => {
 describe("the kit", () => {
   it("the instructions carry the rules the kit depends on", () => {
     const text = readFileSync(`${DIR}/project-instructions.md`, "utf8");
-    for (const rule of ["Missing is not zero", "Length is the clock window", "Show each session's own staffing", "Give sessions their titles", "No dates, no names, no workload policy", "every setting that would do", "Do not include personal information", "change only the JSON", "Download for Rosie", "Design & sequence"]) expect(text).toContain(rule);
+    for (const rule of ["Missing is not zero", "Length is the clock window", "Show each session's own staffing", "Give sessions their titles", "Say when each shift runs", "No dates, no names, no workload policy", "every setting that would do", "Do not include personal information", "change only the JSON", "Download for Rosie", "Design & sequence"]) expect(text).toContain(rule);
   });
   it("the page is one self-contained file with one data block, its sample is marked as invented, and it opens on the primer", () => {
     expect(html.match(/id="template-data"/g)).toHaveLength(1);
@@ -194,7 +229,7 @@ describe("the kit", () => {
     expect(sample.terms[0].courses.map((c) => (c.questions ?? []).length)).toEqual([1, 1]);
     // The primer says what the assignment is, what it is for, why session by session, why each piece matters and what is not needed.
     for (const heading of ["What we are asking you to do", "What this is for", "Why session by session", "Why each piece matters", "What we do not need here", "If you do not know something"]) expect(html).toContain(heading);
-    for (const piece of ["Week of the term, not a date", "Group size", "People with each group", "Settings a clinical session may be placed in", "Out-rotations", "Session titles"]) expect(html).toContain(piece);
+    for (const piece of ["Week of the term, not a date", "Most students in a shift", "When each shift runs", "Who is with each shift", "Settings a clinical session may be placed in", "Out-rotations", "Session titles"]) expect(html).toContain(piece);
     expect(html).toContain('tab = started ? "sessions" : "primer"');
   });
   it("why on-campus simulation is a Lab line: the importer reads a clinical row in a campus room as a lab", () => {

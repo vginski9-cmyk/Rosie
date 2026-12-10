@@ -37,6 +37,7 @@ You write this; the page turns it into the cards the person sees and into the ro
 | `label` | The kind of session, when a whole line is a named thing: Simulation, Check-off, Bootcamp | it adds nothing |
 | `weeks` | The weeks of the term it happens in: "1-15", "1-7, 9", "8" | they are not known (the page shows "Still needed") |
 | `day`, `start`, `end` | Mon…Sun and 24-hour clock times | there is no fixed day or time |
+| `slots` | When the session's shifts run, when they do not all run at once: a list of `{ "day", "start", "end", "count" }`, `count` being how many shifts run then. The counts should add up to the shifts the session needs (class size ÷ `groupSize`, rounded up) | every shift runs at the session's one day and time |
 | `hours` | Length in hours, only when there is no clock window (online work, a placement on the site's schedule) | `start` and `end` are given |
 | `groupSize` | The most students in ONE group | it is not known |
 | `instructors`, `assistants`, `preceptors` | People needed for one group; a shared person is a fraction | zero (assistants, preceptors) |
@@ -90,6 +91,10 @@ and read the "Show every session" table.
 - **Shifts.** A shift is one session for one group. A session needs as many shifts as the class makes groups at its
   group size; the page shows the count on every row and totals it for each course. For clinical sessions it also
   lists the shifts to place at sites by eligible setting.
+- **When each shift runs.** The page shows each time with its number of shifts, and flags shifts with no time. The
+  sessions file puts the first time in the day and time columns and lists every time in the note.
+- **Instructor contact hours.** A session's length × the instructors with each shift × its shifts. The page shows
+  it on every row and totals it per course. It counts time in front of students only.
 - **Eligible settings.** The list on a clinical line is written into the rotation column as "A or B or C". Rosie
   reads that as alternatives and offers the shifts to sites of any of those kinds, pending a person's review.
 - **Groups (sections).** Class size ÷ Max students, rounded up. 80 students and a maximum of 10 is 8 groups. So Max
@@ -119,8 +124,7 @@ and read the "Show every session" table.
 - **Hybrid or partly online.** One line for the in-person weeks with the day and time. One line for the other weeks
   with `delivery` *Online — asynchronous*, `location` *Online*, no day or time, and `hours` set to the length of the
   class period they replace.
-- **Groups at different times.** Still one line. Put the other groups' times in the note ("four groups 12:00–1:50,
-  four 2:00–3:50").
+- **Groups at different times.** Still one line, with its `slots`: four shifts 12:00–1:50 and four 2:00–3:50.
 - **A block before placements.** A Lab line for the first weeks, a Clinical line for the weeks after.
 - **Some weeks differ.** Give them their own line: weeks "1-12" as usual, week "13" with the extra instructor. The
   page shows that week on its own row.

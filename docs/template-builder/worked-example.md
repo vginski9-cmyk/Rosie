@@ -17,7 +17,8 @@ An invented course, to show the steps. `review-page.html` carries the same inven
     { "type": "Class", "weeks": "1-15", "day": "Mon", "start": "09:00", "end": "11:50", "groupSize": 40, "instructors": 1,
       "location": "Classroom", "note": "One room, one instructor. Source: coordinator's message, 3 March." },
     { "type": "Lab", "weeks": "1-7", "day": "Tue", "start": "09:00", "end": "12:00", "groupSize": 10, "instructors": 1, "assistants": 0.5,
-      "location": "Skills lab", "note": "Two groups 9:00–12:00 and two 1:00–4:00. Two lab assistants shared across the four groups. Source: coordinator's message, 3 March." },
+      "slots": [ { "day": "Tue", "start": "09:00", "end": "12:00", "count": 2 }, { "day": "Tue", "start": "13:00", "end": "16:00", "count": 2 } ],
+      "location": "Skills lab", "note": "Two lab assistants shared across the four groups. Source: coordinator's message, 3 March." },
     { "type": "Lab", "label": "Simulation", "weeks": "8", "day": "Tue", "start": "08:00", "end": "11:00", "groupSize": 8, "instructors": 2, "assistants": 1,
       "location": "Simulation lab", "note": "Each group does this once, in place of one clinical day; the groups rotate through it across weeks 8–13. Source: coordinator's message, 3 March." },
     { "type": "Clinical", "weeks": "8-13", "day": "Tue", "start": "06:30", "end": "14:30", "groupSize": 8, "instructors": 1,
@@ -32,17 +33,18 @@ workload rule. It belongs to the later step where people are assigned, so it is 
 
 ## 3. What the person sees
 
-A card for HSC 101 with three blocks, each row a session or a run of weeks that are the same:
+A card for HSC 101 with a small table for each of class, lab and clinical:
 
-| | When | Where | Who is with each group |
-|---|---|---|---|
-| **Class** · Weeks 1–15 | Monday 9:00–11:50 | Classroom | ● 1 instructor · one group of up to 40 |
-| **Lab** · Weeks 1–7 | Tuesday 9:00–12:00 | Skills lab | ● 1 instructor · ◐ 0.5 assistants · 4 groups of up to 10 |
-| **Lab** · Week 8 | Tuesday 8:00–11:00 | Simulation · Simulation lab | ●● 2 instructors · ● 1 assistant · 5 groups of up to 8 |
-| **Clinical** · Weeks 8–13 | Tuesday 6:30–2:30 | Long-Term Care | ● 1 instructor · 5 groups of up to 8 |
+| Week | Session | When each shift runs | Most students in a shift | With each shift | Instructor contact hours |
+|---|---|---|---|---|---|
+| Weeks 1–15 | Class · Classroom | 1 shift each week · Monday 9–11:50 am | 40 | 1 instructor | 42.45 |
+| Weeks 1–7 | Lab · Skills lab | 4 shifts each week · 2 Tuesday 9 am–12 pm · 2 Tuesday 1–4 pm | 10 | 1 instructor · 0.5 assistants (shared) | 84 |
+| Week 8 | Simulation · Simulation lab | 5 shifts · all 5 Tuesday 8–11 am at the same time | 8 | 2 instructors · 1 assistant | 30 |
+| Weeks 8–13 | Clinical · Long-Term Care | 5 shifts each week · all 5 Tuesday 6:30 am–2:30 pm at the same time | 8 | 1 instructor | 240 |
 
-then the two yellow questions and a **Looks right?** button. **Every session** at the top unfolds each run into its
-weeks; clicking week 7 of the lab and adding an instructor puts week 7 on its own row.
+then the two yellow questions and a **Looks right?** button. Clicking week 7 of the lab and adding an instructor
+puts week 7 on its own row. The simulation's "all 5 at the same time" is what the message literally gives; the
+first question asks whether that is right.
 
 ## What to notice
 

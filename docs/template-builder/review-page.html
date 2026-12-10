@@ -12,7 +12,7 @@
   button, input, select, textarea { font:inherit; color:inherit; }
   button { cursor:pointer; }
   .bar { position:sticky; top:0; z-index:5; background:rgba(255,255,255,.95); backdrop-filter:blur(6px); border-bottom:1px solid var(--line); }
-  .bar-in { max-width:1040px; margin:0 auto; padding:9px 16px; display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; }
+  .bar-in { max-width:1180px; margin:0 auto; padding:9px 16px; display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; }
   .tabs { display:inline-flex; background:#eef1f5; border-radius:11px; padding:3px; }
   .tabs button { border:0; background:transparent; padding:7px 14px; border-radius:9px; font-weight:600; font-size:14.5px; color:var(--soft); }
   .tabs button.on { background:#fff; color:var(--ink); box-shadow:0 1px 3px rgba(15,25,40,.12); }
@@ -24,16 +24,12 @@
   .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
   .btn.small { padding:4px 10px; font-size:13px; font-weight:500; }
   .btn.quiet { border-color:transparent; color:var(--soft); background:transparent; }
-  main { max-width:1040px; margin:0 auto; padding:24px 16px 80px; }
+  main { max-width:1180px; margin:0 auto; padding:24px 16px 80px; }
   h1 { font-size:28px; line-height:1.2; margin:0 0 2px; letter-spacing:-.01em; }
   .lede { color:var(--soft); margin:0 0 14px; }
   .top { display:flex; flex-wrap:wrap; gap:10px 22px; align-items:center; margin-bottom:6px; color:var(--soft); font-size:14px; }
   .top label b { color:var(--ink); }
   .top input { width:78px; border:1px solid var(--line); border-radius:8px; padding:5px 8px; font-weight:700; background:#fff; }
-  .legend { display:inline-flex; gap:14px; align-items:center; }
-  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--inst); vertical-align:-1px; }
-  .dot.a { background:var(--asst); } .dot.p { background:var(--prec); }
-  .dot.half { background:linear-gradient(90deg,var(--inst) 50%,#d5dce6 50%); } .dot.a.half { background:linear-gradient(90deg,var(--asst) 50%,#d5dce6 50%); } .dot.p.half { background:linear-gradient(90deg,var(--prec) 50%,#d5dce6 50%); }
   h2 { display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--faint); margin:28px 0 10px; font-weight:700; }
   .course { background:var(--card); border:1px solid var(--line); border-radius:16px; margin-bottom:12px; overflow:hidden; }
   .course.done { border-color:#bfe6d0; }
@@ -50,10 +46,11 @@
   .block-head small { font-weight:500; color:var(--soft); }
   .block-head .btn { margin-left:auto; }
   .Class .block-head { background:#eef5fd; color:#1f5fa6; } .Lab .block-head { background:#f3effc; color:#5a3fb0; } .Clinical .block-head { background:#fdf1e7; color:#a9551c; }
-  .sess { display:grid; grid-template-columns:104px 168px minmax(0,1fr) auto 20px; gap:0 12px; align-items:center; padding:6px 16px; border-top:1px solid #f0f3f7; cursor:pointer; min-height:44px; }
+  .cols, .sess { display:grid; grid-template-columns:104px minmax(0,1.7fr) minmax(0,1.25fr) 84px 124px 124px 16px; gap:0 14px; }
+  .cols { padding:7px 16px 5px; font-size:11.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--faint); border-top:1px solid #f0f3f7; align-items:end; }
+  .sess { align-items:start; padding:9px 16px; border-top:1px solid #f0f3f7; cursor:pointer; min-height:44px; }
   .sess:hover { background:#fafbfd; } .sess.open { background:var(--bg); }
-  .wk b { font-variant-numeric:tabular-nums; } .wk small, .when small { display:block; color:var(--faint); font-size:12.5px; }
-  .when b { font-weight:600; }
+  .wk b { font-variant-numeric:tabular-nums; }
   .what { min-width:0; }
   .what input { width:100%; border:1px solid transparent; border-radius:7px; padding:3px 6px; margin-left:-6px; background:transparent; font-weight:600; text-overflow:ellipsis; }
   .what input::placeholder { color:#b6bfcb; font-weight:400; }
@@ -67,10 +64,14 @@
   .pick > span { font-size:12px; font-weight:600; color:var(--soft); } .pick small { font-weight:400; } .pick > div { display:flex; flex-wrap:wrap; gap:6px; margin-top:5px; }
   .opt { border:1px solid #d5dce6; background:#fff; border-radius:999px; padding:4px 11px; font-size:13.5px; } .opt.on { background:#fdf1e7; border-color:#e5b48f; color:#a9551c; font-weight:600; }
   .pick input { border:1px dashed #d5dce6; border-radius:999px; padding:4px 11px; font-size:13.5px; width:170px; background:#fff; }
-  .chip.site { background:#fdf1e7; color:#a9551c; } .chip.out { background:#e9f3ff; color:#1f5fa6; } .chip.online { background:#eef7f1; color:#1f7a4d; } .chip.need { background:#fdecec; color:#b3261e; }
-  .staff { display:flex; gap:10px; align-items:center; white-space:nowrap; font-size:13.5px; color:var(--soft); }
-  .staff b { color:var(--ink); margin-left:3px; }
-  .ppl { display:inline-flex; gap:2px; align-items:center; }
+  .chip.site { background:#fdf1e7; color:#a9551c; } .chip.out { background:#e9f3ff; color:#1f5fa6; } .chip.online { background:#eef7f1; color:#1f7a4d; } .chip.need { background:#fdecec; color:#b3261e; white-space:normal; border-radius:10px; }
+  .shiftsc, .staff, .max, .hrs { font-size:14px; color:var(--soft); line-height:1.45; }
+  .shiftsc b, .staff b, .max b, .hrs b { color:var(--ink); font-weight:700; }
+  .shiftsc .count { font-weight:700; color:var(--ink); }
+  .shiftsc small, .staff small { color:var(--faint); font-size:12.5px; }
+  .max b, .hrs b { font-size:17px; display:block; line-height:1.2; } .max small, .hrs small { font-size:12px; color:var(--faint); display:block; }
+  .slots .lab { font-size:12px; font-weight:600; color:var(--soft); } .slots .lab small { font-weight:400; }
+  .slot { display:grid; grid-template-columns:150px 1fr 1fr 1fr auto; gap:8px 10px; align-items:end; margin:6px 0; }
   .caret { color:var(--faint); text-align:right; }
   .unfold { border:1px solid var(--line); background:#fff; border-radius:999px; padding:1px 9px; font-size:12.5px; color:var(--soft); margin-left:6px; }
   .edit { padding:14px 16px; border-top:1px solid var(--line); background:var(--bg); display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px 12px; align-items:end; }
@@ -109,7 +110,7 @@
   .note { color:var(--soft); font-size:14px; margin:10px 2px; }
   dialog { border:0; border-radius:16px; padding:22px; max-width:640px; width:calc(100% - 32px); box-shadow:0 20px 60px rgba(15,25,40,.25); }
   dialog textarea { width:100%; height:220px; font:12px/1.4 ui-monospace,Menlo,monospace; border:1px solid var(--line); border-radius:10px; padding:10px; }
-  @media (max-width:760px) { .sess { grid-template-columns:78px minmax(0,1fr) 20px; row-gap:2px; } .sess .when, .sess .what, .sess .staff { grid-column:2; } .sess .caret { grid-row:1; grid-column:3; } }
+  @media (max-width:860px) { .cols { display:none; } .sess { grid-template-columns:78px minmax(0,1fr) 16px; row-gap:4px; } .sess .what, .sess .shiftsc, .sess .max, .sess .staff, .sess .hrs { grid-column:2; } .sess .caret { grid-row:1; grid-column:3; } .max b, .hrs b { display:inline; font-size:14px; } .max small, .hrs small { display:inline; margin-left:4px; } .slot { grid-template-columns:1fr 1fr; } }
   @media print { .bar, .btn, .check, .unfold { display:none !important; } body { background:#fff; } .course { break-inside:avoid; } }
 </style>
 </head>
@@ -176,11 +177,25 @@
               "instructors": 1,
               "assistants": 0.5,
               "location": "Skills lab",
-              "note": "Two groups 9:00–12:00 and two 1:00–4:00. Two lab assistants shared across the four groups. Source: weekly schedule.",
+              "note": "Two lab assistants shared across the four groups. Source: weekly schedule.",
               "titles": {
                 "1": "Hand hygiene and vital signs",
                 "2": "Moving and positioning"
-              }
+              },
+              "slots": [
+                {
+                  "day": "Tue",
+                  "start": "09:00",
+                  "end": "12:00",
+                  "count": 2
+                },
+                {
+                  "day": "Tue",
+                  "start": "13:00",
+                  "end": "16:00",
+                  "count": 2
+                }
+              ]
             },
             {
               "type": "Lab",
@@ -193,7 +208,21 @@
               "instructors": 2,
               "assistants": 2,
               "location": "Skills lab",
-              "note": "Check-off day: a second instructor and two assistants with every group. Source: weekly schedule."
+              "note": "Check-off day: a second instructor and two assistants with every group. Source: weekly schedule.",
+              "slots": [
+                {
+                  "day": "Tue",
+                  "start": "09:00",
+                  "end": "12:00",
+                  "count": 2
+                },
+                {
+                  "day": "Tue",
+                  "start": "13:00",
+                  "end": "16:00",
+                  "count": 2
+                }
+              ]
             },
             {
               "type": "Lab",
@@ -206,7 +235,15 @@
               "instructors": 2,
               "assistants": 1,
               "location": "Simulation lab",
-              "note": "Each group does this once, in place of one clinical day; the groups rotate through it across weeks 8–13. Source: weekly schedule."
+              "note": "Each group does this once, in place of one clinical day; the groups rotate through it across weeks 8–13. Source: weekly schedule.",
+              "slots": [
+                {
+                  "day": "Tue",
+                  "start": "08:00",
+                  "end": "11:00",
+                  "count": 1
+                }
+              ]
             },
             {
               "type": "Clinical",
@@ -222,6 +259,20 @@
               "note": "At the nursing home. Source: rotation schedule.",
               "settings": [
                 "Long-Term Care"
+              ],
+              "slots": [
+                {
+                  "day": "Tue",
+                  "start": "06:30",
+                  "end": "14:30",
+                  "count": 3
+                },
+                {
+                  "day": "Thu",
+                  "start": "06:30",
+                  "end": "14:30",
+                  "count": 2
+                }
               ]
             },
             {
@@ -238,6 +289,20 @@
               "note": "Same building, the rehab floor. Source: rotation schedule.",
               "settings": [
                 "Long-Term Care"
+              ],
+              "slots": [
+                {
+                  "day": "Tue",
+                  "start": "06:30",
+                  "end": "14:30",
+                  "count": 3
+                },
+                {
+                  "day": "Thu",
+                  "start": "06:30",
+                  "end": "14:30",
+                  "count": 2
+                }
               ]
             },
             {
@@ -257,6 +322,20 @@
                 "Ambulatory Clinic",
                 "Dialysis",
                 "Emergency"
+              ],
+              "slots": [
+                {
+                  "day": "Tue",
+                  "start": "07:00",
+                  "end": "13:00",
+                  "count": 10
+                },
+                {
+                  "day": "Thu",
+                  "start": "07:00",
+                  "end": "13:00",
+                  "count": 10
+                }
               ]
             }
           ],
@@ -287,7 +366,15 @@
               "groupSize": 20,
               "instructors": 1,
               "location": "Classroom",
-              "note": "Hybrid: meets in person four times, in two groups of 20. Source: weekly schedule."
+              "note": "Hybrid: meets in person four times, both groups at the same time in two rooms. Source: weekly schedule.",
+              "slots": [
+                {
+                  "day": "Wed",
+                  "start": "13:00",
+                  "end": "14:50",
+                  "count": 2
+                }
+              ]
             },
             {
               "type": "Class",
@@ -334,15 +421,38 @@ function parseWeeks(text) {
 }
 function weeksText(list) { var w = list.slice().sort(function (x, y) { return x - y; }), runs = [], st = w[0], p = w[0]; for (var i = 1; i <= w.length; i++) { if (w[i] !== p + 1) { runs.push(st === p ? String(st) : st + "-" + p); st = w[i]; } p = w[i]; } return w.length ? runs.join(", ") : ""; }
 function minutes(t) { var m = /^(\d{1,2}):(\d{2})$/.exec(String(t || "")); return m ? Number(m[1]) * 60 + Number(m[2]) : null; }
-/** A session's length: its stated hours when given, else its clock window; null when neither is known. */
+/** A session's length: its stated hours when given, else its clock window (its own, or its first listed time); null when neither is known. */
 function lengthOf(m) {
   if (typeof m.hours === "number" && m.hours > 0) return m.hours;
-  var a = minutes(m.start), b = minutes(m.end);
+  var first = Array.isArray(m.slots) && m.slots.length ? m.slots[0] : {};
+  var a = minutes(m.start || first.start), b = minutes(m.end || first.end);
   return a != null && b != null && b > a ? r2((b - a) / 60) : null;
 }
 function groupsOf(m, d) { return m.groupSize > 0 && d.classSize > 0 ? Math.ceil(d.classSize / m.groupSize) : null; }
 /** Shifts one session needs: the session run once for each group the class makes at its group size. Null when either is unknown. */
 function shiftsOf(m, d) { return groupsOf(m, d); }
+/** When a session's shifts run. A session lists its times, each with how many shifts run then; a session that lists
+ *  one time (or none) runs every shift at that time. `unplaced` is the shifts with no time yet (negative: more times than shifts). */
+function slotsOf(m, d) {
+  var total = shiftsOf(m, d);
+  var list = Array.isArray(m.slots) && m.slots.length
+    ? m.slots.map(function (x) { return { day: x.day || null, start: x.start || null, end: x.end || null, count: x.count > 0 ? Number(x.count) : null }; })
+    : [{ day: m.day || null, start: m.start || null, end: m.end || null, count: null }];
+  if (list.length === 1 && list[0].count == null) list[0].count = total;
+  var placed = list.reduce(function (n, x) { return n + (x.count || 0); }, 0);
+  return { slots: list, shifts: total, unplaced: total == null ? null : total - placed, together: list.length === 1 && total > 1 && list[0].count === total && !!list[0].day };
+}
+/** Instructor contact hours of one session: its length × the instructors with each shift × its shifts. Null when any of the three is unknown. */
+function contactHours(m, d) {
+  var len = lengthOf(m), g = shiftsOf(m, d);
+  return len == null || g == null || m.instructors == null || m.instructors === "" ? null : r2(len * Number(m.instructors) * g);
+}
+/** A course's instructor contact hours by session type; sessions that cannot be counted yet are in `unknown`. */
+function courseContact(course, d) {
+  var out = { Class: 0, Lab: 0, Clinical: 0, unknown: 0 };
+  (course.meetings || []).forEach(function (m) { var n = parseWeeks(m.weeks).length, c = contactHours(m, d); if (!n) return; if (c == null) out.unknown += n; else if (out[m.type] != null) out[m.type] = r2(out[m.type] + c * n); });
+  return out;
+}
 /** The clinical settings a session may be placed in. Any one of them will do. */
 function settingsOf(m) { return (Array.isArray(m.settings) ? m.settings : m.setting ? [m.setting] : []).map(function (x) { return String(x).trim(); }).filter(Boolean); }
 /** Shifts a course needs, by session type: every session times its groups. A line whose groups are unknown adds nothing and is counted in `unknown`. */
@@ -387,7 +497,9 @@ function expand(d) {
         var m = s.m; n[m.type] = (n[m.type] || 0) + 1;
         var clean = function (v) { return v == null ? "" : String(v).replace(/[\t\r\n]+/g, " ").trim(); };
         var num = function (v) { return v == null || v === "" ? "" : v; };
-        rows.push([ti + 1, clean(term.semester), clean(course.code), clean(course.title), m.type, n[m.type], clean(titleOf(m, s.week)), clean(m.delivery || "In-person"), clean(m.location), s.week, clean(m.day), clean(m.start), clean(m.end), num(lengthOf(m)), num(m.groupSize), num(m.instructors), "", num(m.assistants == null ? 0 : m.assistants), "", num(m.preceptors == null ? 0 : m.preceptors), "", clean(settingsOf(m).join(" or ")), clean(m.supervision), clean(m.note)]);
+        var when = slotsOf(m, d), first = when.slots[0];
+        var times = when.slots.length > 1 ? " Shifts: " + when.slots.map(function (x) { return (x.count == null ? "?" : x.count) + " " + [x.day, x.start && x.end ? x.start + "-" + x.end : null].filter(Boolean).join(" "); }).join("; ") + "." : "";
+        rows.push([ti + 1, clean(term.semester), clean(course.code), clean(course.title), m.type, n[m.type], clean(titleOf(m, s.week)), clean(m.delivery || "In-person"), clean(m.location), s.week, clean(first.day), clean(first.start), clean(first.end), num(lengthOf(m)), num(m.groupSize), num(m.instructors), "", num(m.assistants == null ? 0 : m.assistants), "", num(m.preceptors == null ? 0 : m.preceptors), "", clean(settingsOf(m).join(" or ")), clean(m.supervision), clean((m.note || "") + times)]);
       });
     });
   });
@@ -401,6 +513,7 @@ function sameButWeeks(a, b) {
     if (k === "assistants" || k === "preceptors") return v || 0;
     if (k === "out") return !!v;
     if (k === "settings" || k === "setting") return settingsOf(m).join("|");
+    if (k === "slots") return JSON.stringify((v || []).map(function (x) { return [x.day || null, x.start || null, x.end || null, x.count || null]; }));
     return v === undefined || v === "" ? null : v;
   };
   var keys = {}; Object.keys(a).concat(Object.keys(b)).forEach(function (k) { if (k !== "weeks" && k !== "titles" && k !== "credit") keys[k] = 1; });
@@ -436,6 +549,9 @@ function gapsOf(m, d) {
   if (lengthOf(m) == null) g.push("how long");
   if (!(m.groupSize > 0)) g.push("group size");
   if (m.instructors == null || m.instructors === "") g.push("instructors");
+  var when = slotsOf(m, d);
+  if (when.unplaced > 0) g.push("when " + when.unplaced + " of the " + when.shifts + " shifts run");
+  if (when.unplaced < 0) g.push("times for " + -when.unplaced + " more shifts than the " + when.shifts + " needed");
   return g;
 }
 /** Bring an older saved page up to date: a single setting becomes a list of one. Dates and workload policy an older page held are left alone and not shown. */
@@ -459,16 +575,12 @@ function upgrade(d) {
   var plural = function (n, one) { return n + " " + one + (n === 1 ? "" : "s"); };
   var courses = function () { var out = []; data.terms.forEach(function (t, ti) { t.courses.forEach(function (c, ci) { out.push({ c: c, t: t, key: ti + "-" + ci }); }); }); return out; };
 
-  function dots(n, cls, word) {
-    n = Number(n) || 0; if (!n) return "";
-    var whole = Math.floor(n), s = "";
-    for (var i = 0; i < Math.min(whole, 5); i++) s += "<i class='dot " + cls + "'></i>";
-    if (n - whole > 0.001) s += "<i class='dot half " + cls + "'></i>";
-    return "<span class='ppl' title='" + n + " " + word + (n === 1 ? "" : "s") + " with each group'>" + s + "<b>" + n + "</b></span>";
-  }
+  var people = function (n, word) { n = Number(n) || 0; return n ? "<div><b>" + n + "</b> " + word + (n === 1 ? "" : "s") + (n < 1 ? " <small>shared</small>" : "") + "</div>" : ""; };
+  var slotWords = function (x, m) { var online = /online/i.test(m.delivery || ""), t = x.start && x.end ? clock(x.start).replace(/ (am|pm)$/, function (y, ap) { return clock(x.end).slice(-2) === ap ? "" : y; }) + "–" + clock(x.end) : ""; return (x.day ? DAY_NAMES[x.day] : online ? "Own time" : "No set day") + (t ? " " + t : m.hours ? " · " + m.hours + " hours" : ""); };
+  var COLS = "<div class='cols'><div>Week</div><div>Session</div><div>When each shift runs</div><div>Most students in a shift</div><div>With each shift</div><div>Instructor contact hours</div><div></div></div>";
   /** One row: a session (weeks has one week) or a run of untitled weeks that are the same. */
   function row(term, m, weeks, id, isOpen) {
-    var groups = groupsOf(m, data), gaps = gapsOf(m, data), one = weeks.length === 1, online = /online/i.test(m.delivery || "");
+    var gaps = gapsOf(m, data), one = weeks.length === 1, online = /online/i.test(m.delivery || ""), when = slotsOf(m, data), len = lengthOf(m), contact = contactHours(m, data);
     var place = m.unit || (online ? "" : m.location) || "";
     var own = one ? (m.titles || {})[String(weeks[0])] || "" : "", alone = one && parseWeeks(m.weeks).length === 1, shown = own || (alone ? m.label || "" : "");
     var title = one ? "<input data-title='" + id + "' value=\"" + esc(shown) + "\" placeholder='Add a title for this session' aria-label='Session title'>"
@@ -476,13 +588,20 @@ function upgrade(d) {
     var sub = (m.label && !(alone && !own) ? "<span>" + esc(m.label) + "</span>" : "") + (place ? "<span>" + esc(place) + "</span>" : "") + (m.out ? "<span class='chip out'>Out-rotation</span>" : "") + settingsOf(m).map(function (x, i) { return (i ? "<span class='or'>or</span>" : "") + "<span class='chip site'>" + esc(x) + "</span>"; }).join("") + (m.type === "Clinical" && !settingsOf(m).length ? "<span class='chip need'>Which settings?</span>" : "") +
       (m.delivery && m.delivery !== "In-person" ? "<span class='chip online'>" + esc(m.delivery) + "</span>" : "") + (m.supervision && m.supervision !== "Instructor-led" ? "<span class='chip'>" + esc(m.supervision) + "</span>" : "") +
       (gaps.length ? "<span class='chip need'>Still needed: " + esc(gaps.join(", ")) + "</span>" : "");
-    var staff = dots(m.instructors, "", "instructor") + dots(m.assistants, "a", "assistant") + dots(m.preceptors, "p", "preceptor");
-    var grp = groups == null ? "" : "<b class='shifts'>" + plural(groups, "shift") + "</b>" + (one ? "" : " a week") + " · " + (m.out ? m.groupSize + " students at a time" : groups > 1 ? "groups of " + m.groupSize : "one group of " + m.groupSize);
+    var shiftLines = when.shifts == null ? "<div class='gap'>Shifts not countable yet</div>"
+      : "<div class='count'>" + plural(when.shifts, "shift") + (one ? "" : " each week") + "</div>" +
+        when.slots.map(function (x) { return "<div>" + (when.shifts > 1 ? "<b>" + (when.together ? "All " + when.shifts : x.count == null ? "?" : x.count) + "</b> " : "") + esc(slotWords(x, m)) + (when.together ? " <small>at the same time</small>" : "") + "</div>"; }).join("") +
+        (when.unplaced > 0 ? "<div class='gap'><b>" + when.unplaced + "</b> with no time yet</div>" : when.unplaced < 0 ? "<div class='gap'>" + -when.unplaced + " more than needed</div>" : "");
+    var staff = people(m.instructors, "instructor") + people(m.assistants, "assistant") + people(m.preceptors, "preceptor");
+    var hours = contact == null ? "<span class='gap'>?</span>" : Number(m.instructors) === 0 ? "<b>0</b><small>no instructor present</small>"
+      : "<b>" + (one ? contact : r2(contact * weeks.length)) + "</b><small>" + len + " h × " + Number(m.instructors) + " × " + plural(when.shifts, "shift") + (one ? "" : " × " + weeks.length + " weeks") + "</small>";
     return "<div class='sess" + (isOpen ? " open" : "") + "' data-open='" + id + "'>" +
       "<div class='wk'><b>" + (one ? "Week " + weeks[0] : weeks.length ? "Weeks " + esc(weeksText(weeks).replace(/-/g, "–")) : "Weeks?") + "</b></div>" +
-      "<div class='when'><b>" + esc(m.day ? DAY_NAMES[m.day] : online ? "Own time" : "No set day") + "</b><small>" + esc(span(m)) + "</small></div>" +
       "<div class='what'>" + title + (sub ? "<div class='sub'>" + sub + "</div>" : "") + "</div>" +
-      "<div class='staff'>" + (staff || (m.instructors === 0 ? "<span>no instructor present</span>" : "")) + (grp ? "<span>" + grp + "</span>" : "") + "</div>" +
+      "<div class='shiftsc'>" + shiftLines + "</div>" +
+      "<div class='max'>" + (m.groupSize > 0 ? "<b>" + m.groupSize + "</b><small>" + (m.out ? "at a time" : "students") + "</small>" : "<span class='gap'>?</span>") + "</div>" +
+      "<div class='staff'>" + (staff || (m.instructors === 0 ? "<div>no instructor</div>" : "<div class='gap'>?</div>")) + "</div>" +
+      "<div class='hrs'>" + hours + "</div>" +
       "<div class='caret'>" + (isOpen ? "–" : "›") + "</div></div>";
   }
   function field(label, key, m, attrs, wide) { var v = m[key]; return "<label class='f" + (wide ? " wide" : "") + "'>" + label + "<input data-k='" + key + "' value=\"" + esc(v == null ? "" : v) + "\" " + (attrs || "") + "></label>"; }
@@ -492,9 +611,11 @@ function upgrade(d) {
   function editor(m) {
     var weeks = parseWeeks(m.weeks), clinical = m.type === "Clinical";
     return "<div class='edit'><h4>" + (weeks.length > 1 ? "Changing all " + weeks.length + " of these sessions <small>— to change one, press “show each week” first</small>" : weeks.length ? "Changing week " + weeks[0] + " only" : "A new session") + "</h4>" +
-      field("Weeks", "weeks", m, "placeholder='1-7, 9'") + choice("Day", "day", m, [["", "No set day"]].concat(DAYS.map(function (d) { return [d, DAY_NAMES[d]]; }))) + field("Starts", "start", m, "type='time'") + field("Ends", "end", m, "type='time'") +
-      field("Hours, if no clock time", "hours", m, "type='number' step='0.25' min='0'") + field("Most students in one group", "groupSize", m, "type='number' min='1'") +
-      stepper("Instructors with each group", "instructors", m) + stepper("Assistants with each group", "assistants", m) + stepper("Preceptors with each group", "preceptors", m) +
+      field("Weeks", "weeks", m, "placeholder='1-7, 9'") + "<div class='wide slots'><span class='lab'>When each shift runs <small>— " + (shiftsOf(m, data) == null ? "set the most students in a shift first" : plural(shiftsOf(m, data), "shift") + " needed for a class of " + data.classSize) + "</small></span>" +
+        slotsOf(m, data).slots.map(function (x, i, all) { return "<div class='slot'><label class='f'>Shifts at this time<input data-slot='" + i + "' data-sk='count' type='number' min='1' value='" + (x.count == null ? "" : x.count) + "'></label><label class='f'>Day<select data-slot='" + i + "' data-sk='day'>" + [["", "No set day"]].concat(DAYS.map(function (dd) { return [dd, DAY_NAMES[dd]]; })).map(function (o) { return "<option value='" + o[0] + "'" + ((x.day || "") === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></label><label class='f'>Starts<input data-slot='" + i + "' data-sk='start' type='time' value='" + (x.start || "") + "'></label><label class='f'>Ends<input data-slot='" + i + "' data-sk='end' type='time' value='" + (x.end || "") + "'></label>" + (all.length > 1 ? "<button type='button' class='btn small quiet' data-slotdel='" + i + "'>Remove</button>" : "<span></span>") + "</div>"; }).join("") +
+        "<button type='button' class='btn small' data-slotadd='1'>+ Some shifts run at another time</button></div>" +
+      field("Hours, if no clock time", "hours", m, "type='number' step='0.25' min='0'") + field("Most students in one shift", "groupSize", m, "type='number' min='1'") +
+      stepper("Instructors with each shift", "instructors", m) + stepper("Assistants with each shift", "assistants", m) + stepper("Preceptors with each shift", "preceptors", m) +
       field(clinical ? "Site" : "Room or place", "location", m) + (clinical ? field("Unit or floor", "unit", m, "placeholder='4 West, 2nd floor…'") + choice("Who supervises there", "supervision", m, [["", "Not said"]].concat(same(["Instructor-led", "Preceptor-led", "Observation"]))) : choice("How", "delivery", m, same(["In-person", "Online — synchronous", "Online — asynchronous", "Hybrid", "HyFlex"]))) +
       field("Kind of session (optional)", "label", m, "placeholder='Check-off, Simulation…'") + choice("What it is", "type", m, [["Class", "Class"], ["Lab", "Lab"], ["Clinical", "Clinical or work-based"]]) +
       (clinical ? "<label class='f tick wide'><input type='checkbox' data-k='out'" + (m.out ? " checked" : "") + "> Out-rotation: students leave their group for this</label>" : "") +
@@ -504,13 +625,13 @@ function upgrade(d) {
   }
   function sessionsTab() {
     var html = "<div class='top'><label><b>Class size</b> <input data-top='classSize' type='number' min='1' value='" + esc(data.classSize == null ? "" : data.classSize) + "'> " + esc(data.classSizeSource || "students starting together") + "</label>" +
-      "<span>A <b>shift</b> is one session for one group.</span><span class='legend'><span><i class='dot'></i> instructor</span><span><i class='dot a'></i> assistant</span><span><i class='dot p'></i> preceptor</span><span>with each group</span></span></div>";
+      "<span>A <b>shift</b> is one session run for one group. The class size and the most students in a shift decide how many shifts a session needs.</span></div>";
     data.terms.forEach(function (t, ti) {
       html += "<h2>" + esc(t.name) + (t.semester ? " · " + esc(t.semester) : "") + (t.weeks ? " · " + t.weeks + " weeks" : "") + "</h2>";
       t.courses.forEach(function (c, ci) {
-        var key = ti + "-" + ci, h = courseHours(c), sh = courseShifts(c, data), cat = c.catalog || {}, total = (c.meetings || []).reduce(function (n, m) { return n + parseWeeks(m.weeks).length; }, 0);
+        var key = ti + "-" + ci, h = courseHours(c), sh = courseShifts(c, data), ch = courseContact(c, data), cat = c.catalog || {}, total = (c.meetings || []).reduce(function (n, m) { return n + parseWeeks(m.weeks).length; }, 0);
         var sum = ["Class", "Lab", "Clinical"].filter(function (k) { return h[k] || cat[k]; }).map(function (k) { return k.toLowerCase() + " " + h[k] + " h" + (cat[k] != null && cat[k] !== h[k] ? " (catalog " + cat[k] + ")" : ""); }).join(" · ");
-        html += "<section class='course" + (c.confirmed ? " done" : "") + (shut[key] ? " shut" : "") + "'><div class='head' data-shut='" + key + "'><span class='twist'>▾</span><div class='grow'><h3><span>" + esc(c.code) + "</span>" + esc(c.title) + "</h3><p>" + plural(total, "session") + " · " + plural(sh.Class + sh.Lab + sh.Clinical, "shift") + (sh.unknown ? " (+" + sh.unknown + " not yet countable)" : "") + (sum ? " · " + esc(sum) : "") + (c.credits != null ? " · " + c.credits + " credits" : "") + "</p></div><button class='check' data-confirm='" + key + "'>" + (c.confirmed ? "✓ Looks right" : "Looks right?") + "</button></div><div class='body'>";
+        html += "<section class='course" + (c.confirmed ? " done" : "") + (shut[key] ? " shut" : "") + "'><div class='head' data-shut='" + key + "'><span class='twist'>▾</span><div class='grow'><h3><span>" + esc(c.code) + "</span>" + esc(c.title) + "</h3><p>" + plural(total, "session") + " · " + plural(sh.Class + sh.Lab + sh.Clinical, "shift") + (sh.unknown ? " (+" + sh.unknown + " not yet countable)" : "") + " · " + r2(ch.Class + ch.Lab + ch.Clinical) + " instructor contact hours" + (sum ? " · " + esc(sum) : "") + (c.credits != null ? " · " + c.credits + " credits" : "") + "</p></div><button class='check' data-confirm='" + key + "'>" + (c.confirmed ? "✓ Looks right" : "Looks right?") + "</button></div><div class='body'>";
         ["Class", "Lab", "Clinical"].forEach(function (type) {
           var lines = (c.meetings || []).map(function (m, mi) { return { m: m, mi: mi }; }).filter(function (x) { return x.m.type === type; });
           var rows = [];
@@ -524,8 +645,9 @@ function upgrade(d) {
           rows.sort(function (a, b) { return a.first - b.first; });
           var count = lines.reduce(function (n, x) { return n + parseWeeks(x.m.weeks).length; }, 0);
           if (!lines.length) return;
-          html += "<div class='" + type + "'><div class='block-head'>" + TYPES[type] + "<small>" + plural(count, "session") + " · <b>" + plural(sh[type], "shift") + "</b> to run · " + h[type] + " hours a student</small><button class='btn small' data-add='" + key + "' data-type='" + type + "'>+ Add a session</button></div>";
+          html += "<div class='" + type + "'><div class='block-head'>" + TYPES[type] + "<small>" + plural(count, "session") + " · <b>" + plural(sh[type], "shift") + "</b> · <b>" + ch[type] + "</b> instructor contact hours · " + h[type] + " hours a student</small><button class='btn small' data-add='" + key + "' data-type='" + type + "'>+ Add a session</button></div>";
           if (type === "Clinical") html += "<div class='needs'><b>Shifts to place at sites</b>" + clinicalNeeds(c, data).map(function (n) { return "<span>" + (n.out ? "<i class='chip out'>Out-rotation</i> " : "") + (n.settings.length ? n.settings.map(esc).join(" <em>or</em> ") : "<i class='chip need'>settings not said</i>") + " — <b>" + (n.unknown ? "?" : n.shifts) + "</b> " + (n.shifts === 1 ? "shift" : "shifts") + (n.hours ? ", " + n.hours + " hours" : "") + " · week" + (n.weeks.length === 1 ? " " : "s ") + esc(weeksText(n.weeks).replace(/-/g, "–")) + "</span>"; }).join("") + "</div>";
+          html += COLS;
           rows.forEach(function (r) { var isOpen = !!open && open.m === r.m && (r.weeks.length <= 1 ? parseWeeks(r.m.weeks).length <= 1 : true) && !(r.weeks.length > 1 && parseWeeks(r.m.weeks).length !== r.weeks.length && false); html += row(t, r.m, r.weeks, r.id, isOpen) + (isOpen ? editor(r.m) : ""); });
           html += "</div>";
         });
@@ -542,15 +664,16 @@ function upgrade(d) {
     data.terms.forEach(function (t, ti) {
       var cells = {}, used = {}, maxWeek = t.weeks || 0, floating = [];
       t.courses.forEach(function (c, ci) { (c.meetings || []).forEach(function (m, mi) { parseWeeks(m.weeks).forEach(function (w) {
-        maxWeek = Math.max(maxWeek, w); var ev = { c: c, m: m, w: w, id: ti + "-" + ci + "-" + mi + "-" + w };
-        if (DAYS.indexOf(m.day) < 0) { (cells[w + "|none"] = cells[w + "|none"] || []).push(ev); used.none = 1; } else { (cells[w + "|" + m.day] = cells[w + "|" + m.day] || []).push(ev); used[m.day] = 1; }
+        maxWeek = Math.max(maxWeek, w);
+        var when = slotsOf(m, data);
+        when.slots.forEach(function (x) { var ev = { c: c, m: m, w: w, x: x, n: when.shifts == null ? null : x.count, id: ti + "-" + ci + "-" + mi + "-" + w }, col = DAYS.indexOf(x.day) < 0 ? "none" : x.day; (cells[w + "|" + col] = cells[w + "|" + col] || []).push(ev); used[col] = 1; });
       }); }); });
       var cols = DAYS.filter(function (d) { return used[d] || DAYS.indexOf(d) < 5; }).concat(used.none ? ["none"] : []);
       html += "<h2>" + esc(t.name) + (t.semester ? " · " + esc(t.semester) : "") + "</h2><div class='cal'><table><tr><th>Week</th>" + cols.map(function (d) { return "<th>" + (d === "none" ? "No set day" : DAY_NAMES[d]) + "</th>"; }).join("") + "</tr>";
       for (var w = 1; w <= maxWeek; w++) {
         html += "<tr><td class='wkc'>Week " + w + "</td>" + cols.map(function (d) {
-          var evs = (cells[w + "|" + d] || []).sort(function (a, b) { return (minutes(a.m.start) || 0) - (minutes(b.m.start) || 0); });
-          return "<td>" + evs.map(function (e) { var title = titleOf(e.m, e.w); return "<button class='ev " + e.m.type + "' data-go='" + e.id + "'><b>" + esc(e.c.code) + " · " + esc(e.m.type === "Clinical" ? "Clinical" : e.m.type) + "</b>" + (title ? esc(title) + "<br>" : "") + "<span>" + esc(span(e.m)) + (shiftsOf(e.m, data) != null ? " · " + plural(shiftsOf(e.m, data), "shift") : "") + "</span></button>"; }).join("") + "</td>";
+          var evs = (cells[w + "|" + d] || []).sort(function (a, b) { return (minutes(a.x.start) || 0) - (minutes(b.x.start) || 0); });
+          return "<td>" + evs.map(function (e) { var title = titleOf(e.m, e.w); return "<button class='ev " + e.m.type + "' data-go='" + e.id + "'><b>" + esc(e.c.code) + " · " + esc(e.m.type === "Clinical" ? "Clinical" : e.m.type) + "</b>" + (title ? esc(title) + "<br>" : "") + "<span>" + esc(slotWords(e.x, e.m).replace(/^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|No set day|Own time)( · )?\s?/, "")) + (e.n != null ? " · <b style='display:inline'>" + plural(e.n, "shift") + "</b>" : "") + "</span></button>"; }).join("") + "</td>";
         }).join("") + "</tr>";
       }
       html += "</table></div>";
@@ -562,8 +685,9 @@ function upgrade(d) {
     var why = [
       ["Week of the term, not a date", "The order of things is what matters: the lab weeks come before the clinical weeks, the check-off is in week 7. Dates change every year; the pattern does not. One template is reused each time the program runs."],
       ["Day and time", "Two sessions at the same time need two rooms and two instructors. A session's length is its clock window, so the hours add up to what students actually sit, not what the catalog rounds to."],
-      ["Group size", "The single most important number. A class of 40 in groups of 10 is four shifts; in groups of 8 it is five. Every room, instructor and placement is counted from it."],
-      ["People with each group", "How many instructors, assistants and preceptors one group needs for that session — not who they are. A check-off day with two instructors and two assistants is a different need from an ordinary lab."],
+      ["Most students in a shift", "The single most important number. A class of 40 with at most 10 in a shift is four shifts; with at most 8 it is five. Every room, instructor and placement is counted from it."],
+      ["When each shift runs", "Four shifts at the same time need four rooms and four instructors at once. Two in the morning and two in the afternoon need two. Say when each one runs."],
+      ["Who is with each shift", "How many instructors, assistants and preceptors one shift needs — not who they are. A check-off day with two instructors and two assistants is a different need from an ordinary lab."],
       ["Settings a clinical session may be placed in", "List every kind of unit or site that would do. One eligible setting means few places a shift can go; three means many. It decides how hard the clinical days are to place."],
       ["Out-rotations", "Days when students leave their group for another setting, often two at a time with a nurse there. They are easy to leave out and they add up to a lot of shifts."],
       ["Session titles", "So you and your colleagues recognize each session at a glance and can tell when one is missing or in the wrong week."],
@@ -574,8 +698,8 @@ function upgrade(d) {
       "<p class='muted'>" + all.length + " course" + (all.length === 1 ? "" : "s") + " · " + sessions + " sessions · " + shifts + " shifts at a class of " + esc(data.classSize == null ? "?" : data.classSize) + "</p><p><button class='btn primary' data-start='1'>Go to the sessions</button></p></section>" +
       "<section class='pcard'><h3 class='ph'>What this is for</h3><p>From this description a planning tool works out what the program needs to run at a given class size — how many shifts, rooms, instructors and clinical placements, week by week — and what changes if the class grows. The answer can only be as right as this description.</p></section>" +
       "<section class='pcard'><h3 class='ph'>Why session by session</h3><p>A catalog says a course has “three lab hours a week”. It does not say the lab runs in groups of 10, for seven weeks, with a second instructor on check-off day and a simulation in week 8. Each of those facts changes how many rooms and people are needed. Totals and averages hide exactly the things that decide the answer, so we ask for the sessions themselves.</p>" +
-      "<div class='demo'><div class='sess' style='cursor:default'><div class='wk'><b>Week 7</b></div><div class='when'><b>Tuesday</b><small>9 am–12 pm</small></div><div class='what'><span class='run' style='color:var(--ink)'>Skills check-off</span><div class='sub'><span>Skills lab</span></div></div><div class='staff'><span class='ppl'><i class='dot'></i><i class='dot'></i><b>2</b></span><span class='ppl'><i class='dot a'></i><i class='dot a'></i><b>2</b></span><span><b class='shifts'>4 shifts</b> · groups of 10</span></div><div></div></div>" +
-      "<p class='muted'>One row: when it happens, what it is, where, the people with each group (<i class='dot'></i> instructor, <i class='dot a'></i> assistant, <i class='dot p'></i> preceptor), and how many shifts it takes.</p></div></section>" +
+      "<div class='demo'>" + COLS + "<div class='sess' style='cursor:default'><div class='wk'><b>Week 7</b></div><div class='what'><span class='run' style='color:var(--ink)'>Skills check-off</span><div class='sub'><span>Skills lab</span></div></div><div class='shiftsc'><div class='count'>4 shifts</div><div><b>2</b> Tuesday 9 am–12 pm</div><div><b>2</b> Tuesday 1–4 pm</div></div><div class='max'><b>10</b><small>students</small></div><div class='staff'><div><b>2</b> instructors</div><div><b>2</b> assistants</div></div><div class='hrs'><b>24</b><small>3 h × 2 × 4 shifts</small></div><div></div></div>" +
+      "<p class='muted'>One row is one session: what it is and where, when each of its shifts runs, the most students a shift can take, who is with each shift, and the instructor contact hours that adds up to.</p></div></section>" +
       "<section class='pcard'><h3 class='ph'>Why each piece matters</h3><dl class='why'>" + why.map(function (w) { return "<dt>" + w[0] + "</dt><dd>" + w[1] + "</dd>"; }).join("") + "</dl></section>" +
       "<section class='pcard'><h3 class='ph'>What we do not need here</h3><ul class='plain'><li><b>Dates.</b> Weeks of the term and days of the week only.</li><li><b>Names of instructors, or their workload.</b> This says how many people a session needs. Who they are, and the workload rules that apply to each of them, comes later, when sessions are assigned.</li><li><b>Anything about individual students.</b></li></ul></section>" +
       "<section class='pcard'><h3 class='ph'>If you do not know something</h3><p>Leave it empty. A blank shows as <span class='chip need'>Still needed</span> and gets followed up; a guess looks like a fact and gets planned on. If two sources disagree, say so in the session's note.</p></section></div>";
@@ -589,9 +713,18 @@ function upgrade(d) {
     app.innerHTML = "<h1>" + esc(data.program) + "</h1><p class='lede'>" + esc(data.provider) + (data.credential ? " · " + esc(data.credential) : "") + (data.prepared ? " · " + esc(data.prepared) : "") + "</p>" + (tab === "calendar" ? calendarTab() : tab === "primer" ? primerTab() : sessionsTab());
   }
   var find = function (id) { var p = id.split("-").map(Number), c = data.terms[p[0]].courses[p[1]]; return { c: c, m: c.meetings[p[2]], week: p[3], key: p[0] + "-" + p[1] }; };
+  /** Store a session's times: the first is also its own day and time; one time with every shift needs no list. */
+  function writeSlots(m, list) {
+    var first = list[0] || {};
+    ["day", "start", "end"].forEach(function (k) { if (first[k]) m[k] = first[k]; else delete m[k]; });
+    if (list.length <= 1 && (first.count == null || first.count === shiftsOf(m, data))) delete m.slots;
+    else m.slots = list.map(function (x) { var o = {}; ["day", "start", "end", "count"].forEach(function (k) { if (x[k] != null) o[k] = x[k]; }); return o; });
+  }
   function closeEditor() { if (open) { tidy(open.c); open = null; } }
   function openSession(id) { var x = find(id); if (!x.m) return; closeEditor(); x = find(id); open = { c: x.c, m: x.week != null ? splitWeek(x.c, x.m, x.week) : x.m }; }
   app.addEventListener("click", function (e) {
+    var sa = e.target.closest("[data-slotadd],[data-slotdel]");
+    if (sa && open) { var cur0 = slotsOf(open.m, data).slots; if (sa.dataset.slotadd) cur0.push({ day: cur0[0].day, start: null, end: null, count: null }); else cur0.splice(Number(sa.dataset.slotdel), 1); writeSlots(open.m, cur0); render(); return; }
     var pick = e.target.closest("[data-setting]");
     if (pick && open) { var cur = settingsOf(open.m), name = pick.dataset.setting, at = cur.indexOf(name); if (at >= 0) cur.splice(at, 1); else cur.push(name); if (cur.length) open.m.settings = cur; else delete open.m.settings; delete open.m.setting; render(); return; }
     var step = e.target.closest("[data-step]");
@@ -615,6 +748,7 @@ function upgrade(d) {
     if (el.dataset.top) { data[el.dataset.top] = v === "" ? null : Number(v); render(); return; }
     if (el.dataset.answer) { var p = el.dataset.answer.split("-").map(Number); data.terms[p[0]].courses[p[1]].questions[p[2]].answer = v; render(); return; }
     if (el.dataset.title) { var x = find(el.dataset.title), wk = String(x.week != null ? x.week : parseWeeks(x.m.weeks)[0]); x.m.titles = x.m.titles || {}; if (parseWeeks(x.m.weeks).length === 1 && !x.m.titles[wk]) delete x.m.label; if (v.trim()) x.m.titles[wk] = v.trim(); else delete x.m.titles[wk]; if (!Object.keys(x.m.titles).length) delete x.m.titles; render(); return; }
+    if (open && el.dataset.slot != null) { var list = slotsOf(open.m, data).slots, sl = list[Number(el.dataset.slot)], sk = el.dataset.sk; sl[sk] = sk === "count" ? (v === "" ? null : Number(v)) : v || null; writeSlots(open.m, list); render(); return; }
     if (!open || !el.dataset.k || !el.closest(".edit")) return;
     var m = open.m, key = el.dataset.k, numeric = ["hours", "groupSize", "instructors", "assistants", "preceptors"].indexOf(key) >= 0;
     if (key === "otherSetting") { var add = v.trim(), have = settingsOf(m); if (add && have.indexOf(add) < 0) { have.push(add); m.settings = have; delete m.setting; } render(); return; }
