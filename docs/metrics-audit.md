@@ -1414,3 +1414,25 @@ The owner asked about Cape Fear's nursing transition track, which "merges with t
 **Not verified:** a live Claude Project producing the page. **Audit:** not rerun; no seed or app code changed. Tests: 860 in all. Types and the production build are clean.
 
 **Follow-ups, listed not done:** the Rosie-side import that creates the program and reads the policy lines (agreed, not started); holidays on the calendar; changing several sessions at once; dragging a session to another day on the calendar.
+
+### Template builder: shifts needed, and the eligible clinical settings of each session and out-rotation (2026-12-10)
+
+**What the owner said:** "We need to show how many shifts are needed and the eligible clinical settings per session and out-rotation."
+
+**The rule built** (`docs/template-builder/review-page.html`).
+- **Shifts on every row.** A shift is one session for one group (the glossary's term). Each row shows how many it needs — "4 shifts · groups of 10", or "5 shifts a week" on a folded run — each block head totals them, and the course header gives the course's total. Changing the class size recounts everything (the sample: 93 shifts at 40 students, 125 at 48).
+- **Shifts to place at sites.** Above a course's clinical rows: the clinical shifts by the settings that may take them, with hours and weeks, out-rotations listed apart — in the sample, "Long-Term Care — 25 shifts, 200 hours · weeks 8–12" and "Out-rotation · Ambulatory Clinic or Dialysis or Emergency — 20 shifts, 120 hours · week 13".
+- **Eligible settings per session.** A clinical line holds a list (`settings`), any one of which satisfies the session; the row shows them as tags joined by "or", and a clinical row with none asks "Which settings?". The editor has a tick-list of settings and a box for another. An out-rotation has its own list.
+- **Export.** The list is written to the rotation column as "A or B or C". The calendar tiles carry the shift count.
+
+**What is the college's and what is the model's.** The eligible settings are whatever the person confirms; the instructions tell the Project to ask "if this unit were full, where else could this day happen?" and to list only what is confirmed. The shift count is arithmetic: the class size ÷ the session's group size, rounded up, the same as Rosie's. The tick-list's fourteen names are the ones Rosie's setting rules recognize from text today.
+
+**What Rosie does with "A or B".** `proposeRuleFromText` reads it as alternatives and proposes an any-of rule that a person reviews; the test checks "Med-Surg or Critical Care" → BEDS, ICU and "Operating Room or Emergency or Dialysis" → ORS, ED, DIAL.
+
+**Found while testing, not fixed here:** when one part of an "A or B" wording is a setting Rosie does not know, the word "or" itself is tagged as the operating room ("Long-Term Care or Rehabilitation" → LTC, ORS), and "Pediatrics" alone is not recognized by the rule proposer. Raised as a separate task; the page's tick-list avoids both except for a typed-in setting.
+
+**Tested:** `test/templatebuilder.test.ts` (23). In a browser: ticked a second setting and typed a third on one clinical run and saw the placement summary split; raised the class size and saw the shifts recount.
+
+**Not verified:** a live Claude Project producing the page. **Audit:** not rerun; no seed or app code changed. Tests: 864 in all. Types and the production build are clean.
+
+**Follow-ups, listed not done:** the Rosie-side import (agreed, not started); the setting-rule fix above; a program-wide placement summary across courses and terms; shifts against the sites a provider actually has, which needs Rosie's site data.

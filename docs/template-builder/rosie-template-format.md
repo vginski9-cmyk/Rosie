@@ -49,7 +49,8 @@ You write this; the page turns it into the cards the person sees and into the ro
 | `credit` | Workload credit per teaching hour for this line only, when it is a stated exception to the policy. Write `null` when it is genuinely not known | the policy covers it |
 | `location` | The room or kind of place: Classroom, Skills lab, Simulation lab, Clinical site, Online, or the provider's own room name | not known |
 | `delivery` | In-person (the default), Online — synchronous, Online — asynchronous, Hybrid, HyFlex | in person |
-| `setting`, `supervision` | For Clinical lines: the kind of site, and Instructor-led / Preceptor-led / Observation | not Clinical |
+| `settings` | For Clinical lines: every setting that would do for the session, as a list — any one satisfies it. Use these names where they fit, because Rosie recognizes them: Med-Surg, Critical Care, Emergency, Operating Room, Obstetrics, Pediatrics, Behavioral Health, Long-Term Care, Ambulatory Clinic, Community Health, Home Health, Hospice, Dialysis, Endoscopy. Another name is allowed; Rosie will ask someone to map it | not known (the page asks "Which settings?") |
+| `supervision` | For Clinical lines: Instructor-led / Preceptor-led / Observation | not Clinical |
 | `unit` | For Clinical lines: the unit or floor ("4 West", "Rehab unit, 3rd floor") | not known |
 | `out` | `true` for an out-rotation: students leave their group for this session. Its `groupSize` is how many go at a time | it is not one |
 | `note` | One or two sentences: what the source said, any reading, the source | never |
@@ -93,6 +94,11 @@ and read the "Show every session" table.
 
 ## How Rosie uses the figures
 
+- **Shifts.** A shift is one session for one group. A session needs as many shifts as the class makes groups at its
+  group size; the page shows the count on every row and totals it for each course. For clinical sessions it also
+  lists the shifts to place at sites by eligible setting.
+- **Eligible settings.** The list on a clinical line is written into the rotation column as "A or B or C". Rosie
+  reads that as alternatives and offers the shifts to sites of any of those kinds, pending a person's review.
 - **Groups (sections).** Class size ÷ Max students, rounded up. 80 students and a maximum of 10 is 8 groups. So Max
   students is the single most important figure for labs and clinicals: it decides how many rooms, instructors and
   site seats are needed. A program cap ("we admit up to 40") is not a group size.

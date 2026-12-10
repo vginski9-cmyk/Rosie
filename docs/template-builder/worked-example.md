@@ -21,7 +21,7 @@ An invented course, to show the steps. `review-page.html` carries the same inven
     { "type": "Lab", "label": "Simulation", "weeks": "8", "day": "Tue", "start": "08:00", "end": "11:00", "groupSize": 8, "instructors": 2, "assistants": 1,
       "location": "Simulation lab", "note": "Each group does this once, in place of one clinical day; the groups rotate through it across weeks 8–13. Source: coordinator's message, 3 March." },
     { "type": "Clinical", "weeks": "8-13", "day": "Tue", "start": "06:30", "end": "14:30", "groupSize": 8, "instructors": 1,
-      "location": "Clinical site", "setting": "Long-Term Care", "supervision": "Instructor-led", "note": "At the nursing home. Source: coordinator's message, 3 March." } ],
+      "location": "Clinical site", "settings": ["Long-Term Care"], "supervision": "Instructor-led", "note": "At the nursing home. Source: coordinator's message, 3 March." } ],
   "questions": [
     { "ask": "The simulation is shown once, in week 8. Which group goes in which week?", "why": "It spreads the simulation lab's use across weeks 8–13 instead of one week.", "answer": "" },
     { "ask": "Does class run all 15 weeks, including the weeks with clinical days? We assumed every week.", "why": "The message gives weeks for lab and clinical but not for class.", "answer": "" } ] }
@@ -54,7 +54,9 @@ weeks; clicking week 7 of the lab and adding an instructor puts week 7 on its ow
 - The simulation is **a Lab line**, because it is on campus, in one week, because each student does it once.
 - Two things were read into the message and both became questions: the simulation's weeks and the class's weeks.
   "Nursing home" became the setting *Long-Term Care* without a question, because that is what the words mean. The
-  message names no unit or floor, so `unit` is left out.
+  message names no unit or floor, so `unit` is left out, and no other setting that would do, so the list has one.
+- The page counts the shifts: 15 for class, 33 for lab (four groups for seven weeks, five for the simulation) and
+  30 clinical shifts to place in long-term care.
 - Nothing was rounded to the catalog's hours. The class is 2.83 hours because that is 9:00 to 11:50.
 - No workload credit is written on any session: the policy's 40 ÷ 16 = 2.5 applies to all of them. The message
   does not name what each meeting covers, so there are no `titles`; the person can type them into the rows.

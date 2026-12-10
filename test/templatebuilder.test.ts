@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { detectHeader, rowsToSessions, textToRows, IMPORT_FIELDS } from "../src/lib/sheetimport";
+import { proposeRuleFromText, eligibleSettings } from "../src/lib/settingrule";
 
 // The template-builder Project (docs/template-builder): education staff build a program template with Claude on a
 // review page — one card per course, each course's sessions written as a few plain lines — and the page writes the
@@ -13,7 +14,9 @@ const core = html.slice(html.indexOf("/* CORE-START"), html.indexOf("/* CORE-END
 type Meeting = Record<string, unknown>;
 type Policy = { who?: string; role: string; appliesTo?: string; teachingHours?: number; workWeek?: number; credit?: number; maxHours?: number; source?: string };
 type Data = { classSize: number | null; workload?: Policy[]; teachingHours?: number | null; workWeek?: number | null; terms: { semester: string; starts?: string; courses: { code: string; title: string; meetings: Meeting[]; questions?: { ask: string }[] }[] }[] };
-const page = new Function(`${core}; return { HEADERS, parseWeeks, lengthOf, policyCredit, policyFor, creditOf, groupsOf, courseHours, expand, toTSV, gapsOf, splitWeek, tidy, sameButWeeks, titleOf, dateOf, policyTSV, upgrade };`)() as {
+const page = new Function(`${core}; return { HEADERS, parseWeeks, lengthOf, policyCredit, policyFor, creditOf, groupsOf, courseHours, expand, toTSV, gapsOf, splitWeek, tidy, sameButWeeks, titleOf, dateOf, policyTSV, upgrade, shiftsOf, settingsOf, courseShifts, clinicalNeeds };`)() as {
+  shiftsOf: (m: Meeting, d: Partial<Data>) => number | null; settingsOf: (m: Meeting) => string[]; courseShifts: (c: { meetings: Meeting[] }, d: Partial<Data>) => Record<string, number>;
+  clinicalNeeds: (c: { meetings: Meeting[] }, d: Partial<Data>) => { out: boolean; settings: string[]; sessions: number; shifts: number; hours: number; weeks: number[]; unknown: boolean }[];
   policyCredit: (p: Policy | null) => number | null; policyFor: (d: Partial<Data>, role: string, type: string) => Policy | null; titleOf: (m: Meeting, week: number) => string; dateOf: (t: { starts?: string }, week: number, day: unknown) => string | null; policyTSV: (d: Partial<Data>) => string; upgrade: (d: Record<string, unknown>) => Data;
   splitWeek: (c: { meetings: Meeting[] }, m: Meeting, week: number) => Meeting; tidy: <T extends { meetings: Meeting[] }>(c: T) => T; sameButWeeks: (a: Meeting, b: Meeting) => boolean;
   HEADERS: string[]; parseWeeks: (t: unknown) => number[]; lengthOf: (m: Meeting) => number | null; creditOf: (m: Meeting, d: Partial<Data>) => number | null;
@@ -101,8 +104,8 @@ describe("the page's file, read by Rosie's importer", () => {
     // Clinical days in different settings and on different floors, then an out-rotation with a preceptor and no instructor.
     expect(of("HSC 101", "CLINICAL").map((s) => [s.week, s.title, s.rotationType, s.clinicalMode, s.maxStudents, s.facultyNeeded, s.preceptorsNeeded, s.lengthHours])).toEqual([
       ...[8, 9, 10].map((w) => [w, "Skilled nursing, 2nd floor", "Long-Term Care", "Instructor-led", 8, 1, 0, 8]),
-      ...[11, 12].map((w) => [w, "Rehab unit, 3rd floor", "Rehabilitation", "Instructor-led", 8, 1, 0, 8]),
-      [13, "Out-rotation · Outpatient clinic", "Ambulatory / Clinic", "Preceptor-led", 2, 0, 1, 6],
+      ...[11, 12].map((w) => [w, "Rehab unit, 3rd floor", "Long-Term Care", "Instructor-led", 8, 1, 0, 8]),
+      [13, "Out-rotation", "Ambulatory Clinic or Dialysis or Emergency", "Preceptor-led", 2, 0, 1, 6],
     ]);
     expect(of("HSC 101", "CLINICAL").map((s) => s.number)).toEqual([1, 2, 3, 4, 5, 6]);
     // Hybrid: four meetings on their day, eleven online weeks with no day or time; a credit that is not known stays empty, never zero.
@@ -129,6 +132,36 @@ describe("the page's file, read by Rosie's importer", () => {
   });
   it("a line with no weeks makes no sessions", () => {
     expect(page.expand({ classSize: 20, workload: [{ who: "Full-time instructor", role: "instructor", appliesTo: "All", teachingHours: 16, workWeek: 40 }], terms: [{ semester: "Fall", courses: [{ code: "X 1", title: "X", meetings: [{ type: "Class", groupSize: 20, instructors: 1 }] }] }] })).toEqual([]);
+  });
+});
+
+describe("shifts needed and the settings that may take them", () => {
+  const d = { classSize: 40 };
+  it("a session needs one shift for each group the class makes at its group size", () => {
+    expect([page.shiftsOf({ groupSize: 40 }, d), page.shiftsOf({ groupSize: 10 }, d), page.shiftsOf({ groupSize: 8 }, d), page.shiftsOf({ groupSize: 2 }, d), page.shiftsOf({}, d), page.shiftsOf({ groupSize: 8 }, {})]).toEqual([1, 4, 5, 20, null, null]);
+  });
+  it("counts a course's shifts by type from its sessions, and says when some cannot be counted yet", () => {
+    const course = sample.terms[0].courses[0];
+    // 15 classes × 1 · (7 labs × 4) + the simulation × 5 · (5 clinical days × 5) + the out-rotation × 20
+    expect(page.courseShifts(course, d)).toEqual({ Class: 15, Lab: 33, Clinical: 45, unknown: 0 });
+    expect(page.courseShifts(course, { classSize: 48 })).toEqual({ Class: 30, Lab: 41, Clinical: 54, unknown: 0 });
+    expect(page.courseShifts({ meetings: [{ type: "Lab", weeks: "1-3" }, { type: "Class", weeks: "1-2", groupSize: 40 }] }, d)).toEqual({ Class: 2, Lab: 0, Clinical: 0, unknown: 3 });
+  });
+  it("lists the clinical shifts to place by the settings that may take them, out-rotations apart", () => {
+    expect(page.clinicalNeeds(sample.terms[0].courses[0], d)).toEqual([
+      { out: false, settings: ["Long-Term Care"], sessions: 5, shifts: 25, hours: 200, weeks: [8, 9, 10, 11, 12], unknown: false },
+      { out: true, settings: ["Ambulatory Clinic", "Dialysis", "Emergency"], sessions: 1, shifts: 20, hours: 120, weeks: [13], unknown: false },
+    ]);
+    expect(page.clinicalNeeds({ meetings: [{ type: "Clinical", weeks: "1-2" }] }, d)).toEqual([{ out: false, settings: [], sessions: 2, shifts: 0, hours: 0, weeks: [1, 2], unknown: true }]);
+  });
+  it("a session can be eligible for several settings: they export as “A or B”, which Rosie reads as alternatives", () => {
+    expect([page.settingsOf({ settings: ["Med-Surg", " Critical Care ", ""] }), page.settingsOf({ setting: "Obstetrics" }), page.settingsOf({})]).toEqual([["Med-Surg", "Critical Care"], ["Obstetrics"], []]);
+    const r = imported({ classSize: 40, workload: [], terms: [{ semester: "Fall", courses: [{ code: "X", title: "X", meetings: [{ type: "Clinical", weeks: "1", hours: 8, groupSize: 8, instructors: 1, settings: ["Med-Surg", "Critical Care"] }, { type: "Clinical", out: true, weeks: "2", hours: 6, groupSize: 2, instructors: 0, preceptors: 1, settings: ["Operating Room", "Emergency", "Dialysis"] }] }] }] });
+    expect(r.sessions.map((s) => s.rotationType)).toEqual(["Med-Surg or Critical Care", "Operating Room or Emergency or Dialysis"]);
+    expect(r.sessions.map((s) => eligibleSettings(proposeRuleFromText(s.rotationType!)!.rule))).toEqual([["BEDS", "ICU"], ["ORS", "ED", "DIAL"]]);
+    // Two lines that differ only in their eligible settings are different sessions; an older page's single setting is the same as a list of one.
+    expect(page.sameButWeeks({ type: "Clinical", settings: ["Med-Surg"] }, { type: "Clinical", settings: ["Med-Surg", "Critical Care"] })).toBe(false);
+    expect(page.sameButWeeks({ type: "Clinical", setting: "Med-Surg" }, { type: "Clinical", settings: ["Med-Surg"] })).toBe(true);
   });
 });
 
@@ -171,7 +204,7 @@ describe("changing one session without touching the others", () => {
 describe("the kit", () => {
   it("the instructions carry the rules the kit depends on", () => {
     const text = readFileSync(`${DIR}/project-instructions.md`, "utf8");
-    for (const rule of ["Missing is not zero", "Length is the clock window", "Show each session's own staffing", "Give sessions their titles", "Log the workload policy on its own", "Do not include personal information", "change only the JSON", "Download for Rosie", "Design & sequence"]) expect(text).toContain(rule);
+    for (const rule of ["Missing is not zero", "Length is the clock window", "Show each session's own staffing", "Give sessions their titles", "Log the workload policy on its own", "every setting that would do", "Do not include personal information", "change only the JSON", "Download for Rosie", "Design & sequence"]) expect(text).toContain(rule);
   });
   it("the page is one self-contained file with one data block, and its sample is marked as invented", () => {
     expect(html.match(/id="template-data"/g)).toHaveLength(1);
