@@ -1414,3 +1414,34 @@ The owner asked about Cape Fear's nursing transition track, which "merges with t
 **Not verified:** a live Claude Project producing the page. **Audit:** not rerun; no seed or app code changed. Tests: 860 in all. Types and the production build are clean.
 
 **Follow-ups, listed not done:** the Rosie-side import that creates the program and reads the policy lines (agreed, not started); holidays on the calendar; changing several sessions at once; dragging a session to another day on the calendar.
+
+### Setting rules: the word "or" is never read as the operating room (2026-12-10)
+
+**What the owner said:** `proposeRuleFromText("Long-Term Care or Rehabilitation")` returned alternatives LTC and ORS, because the operating-room alias matched the conjunction "or"; and "Pediatrics" returned nothing although the nursing rotation table maps it to PEDS. The conjunction must never be read as a setting, an unrecognized part of "A or B" must not be dropped silently, and "OR", "the OR", "Operating Room" and "60 hours, at least 20 in the OR" must keep working.
+
+**What was wrong.** The alias for the operating room matched "or" in any letter case. A wording with an unrecognized part fell through to a match on the whole text, where the conjunction itself became ORS. It reached further than the reported case: any text with the word "or" and no other setting ("Finger or thumb", "ENG 112 or ENG 114") was proposed as "ORS only". The pediatric alias existed but matched "pediatric" and "peds" only, not "pediatrics".
+
+**The rule built** (`src/lib/settingrule.ts`).
+- **The abbreviation is capitals only.** "OR" and "ORs" find the operating room; a lower-case "or" never does. "Operating room", "OR suite", "surgery" and "surgical" still match in any case.
+- **The wording is split at the conjunction before any alias is tried** (`splitAlternatives`), and the settings are read part by part, so the conjunction is never matched. An "or" with nothing on one side is not a conjunction, nor is "or suite", nor an "or" inside parentheses ("Pediatric (age 6 or younger)" qualifies one setting).
+- **A capital "OR" between two phrases** is the operating room after an article or preposition ("in the OR, the rest in clinic"), after "main", "hybrid", "mock", "generic", "all" or "each", or before a conjunction, a number or punctuation ("Main OR and PACU", "Mock OR 1"). Anywhere else it is the conjunction ("Med-Surg OR LTC", "LONG-TERM CARE OR REHABILITATION").
+- **An unrecognized part of "A or B" is asked about by name.** The rule holds the settings that were recognized ("LTC only" for the reported wording; alternatives when two or more were recognized), reads `needs-review`, and carries the question: "Rehabilitation" in "Long-Term Care or Rehabilitation" is not a setting Rosie recognizes — which setting is it, and is it accepted as an alternative? When no part is recognized there is no proposal.
+- **"Pediatrics"** now finds PEDS, as "pediatric" and "peds" did.
+
+**What is the model's.** All of it is lexical inference; nothing here is a college's figure. When a capital "OR" could be either reading, the conjunction wins: a missed setting becomes a question or an unmapped rotation, while a conjunction read as a setting sends demand to operating rooms nobody asked for. "Rehabilitation" is deliberately left unrecognized: the REHAB setting is a therapy department (PT / OT), and a nursing rotation's "rehabilitation" may mean a rehabilitation facility instead, so a person decides.
+
+**What changes for existing data.** Proposals are computed when a page is read, not stored by the seed, so nothing in the database changed. Compared old against new over every quoted string in the seed sources (7,243): 60 read differently. Nearly all were text with "or" and no setting that used to propose ORS and now propose nothing. Three to know about:
+- A rotation type "Pediatrics" that nobody has mapped is now tagged PEDS (the pediatric inpatient unit) as a proposed rule. The radiography seed maps its own "Pediatrics" rotation to GEN, and a stored mapping still wins; an unmapped one in an imaging program would be proposed as PEDS and needs its review.
+- "Pediatrics (inpatient or ambulatory)" read ORS or AMB before; it reads PEDS or AMB now, `needs-review`. "Pediatric nursing (inpatient or ambulatory)" keeps PEDS or AMB but moves from `proposed` to `needs-review`, because the "or" sits inside parentheses.
+- A lower-case "the or" no longer finds the operating room. Write "OR" or "operating room".
+
+**Tested:** `test/settingrule.test.ts`, six new cases: the reported wording in three letter cases; "Med-Surg or Critical Care" (still BEDS or ICU) and "Operating Room or Emergency or Dialysis" (still ORS, ED, DIAL); "in the OR" and ten other operating-room wordings; "Pediatrics"; an unrecognized middle part; and the splitter itself. Tests: 866 in all. Types and the production build are clean.
+
+**Audit:** 0 errors · 77 warnings after a reseed. The same database audited with the previous code also gives 0 errors · 77 warnings, line for line, so this change adds and removes none. The count is one above the 76 recorded on 2026-12-08. **Not traced:** which warning is the new one. No earlier list of the 76 is kept to compare against, and the seed's dates move with the calendar, so a class that finished since then is the likely cause; that is a guess, not a finding.
+
+**Follow-ups, listed not done:**
+- Trace the 77th warning, and keep the audit's warning list with each entry so the next difference can be named.
+- "A and B" with an unrecognized part still proposes the recognized setting alone ("Med-Surg and Rehabilitation" reads BEDS only, `proposed`). It was left because setting names contain "and" ("Labor and delivery", "Chest & Bone"), and the same question there would fire on them.
+- A slash with an unrecognized part ("OB / GYN") is likewise unchanged.
+- Other aliases miss plurals and long forms the way "pediatrics" did ("clinics", "rehabilitation"); only the pediatric one was changed.
+- Whether "rehabilitation" in a nursing rotation should be its own setting is the owner's call.

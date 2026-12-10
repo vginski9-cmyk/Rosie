@@ -274,12 +274,14 @@ const ALIASES: [RegExp, string][] = [
   [/\b(med[- ]?surg|medical[- ]surgical|telemetry|acute(?![- ]?care))\b/i, "BEDS"],
   [/\b(ltc|long[- ]term care|skilled nursing|snf|nursing home)\b/i, "LTC"],
   [/\b(adult care|assisted living|alf)\b/i, "ALF"],
-  [/\b(operating room|or suite|\bors?\b|surgery|surgical)\b/i, "ORS"],
+  [/\b(operating room|or suite|surgery|surgical)\b/i, "ORS"],
+  // The abbreviation is upper-case only: a lower-case "or" is the conjunction, never the operating room.
+  [/\bOR[sS]?\b/, "ORS"],
   [/\b(c-arm|c arm|operating room)\b/i, "OR"],
   [/\b(icu|critical care|ccu|intensive)\b/i, "ICU"],
   [/\b(ob|obstetric\w*|maternity|maternal|labor|l&d|mother-baby|postpartum|newborn)\b/i, "OB"],
   [/\b(emergency|\bed\b|trauma)\b/i, "ED"],
-  [/\b(pediatric|peds)\b/i, "PEDS"],
+  [/\b(pediatrics?|peds)\b/i, "PEDS"],
   [/\b(behavioral|psych|mental health)\b/i, "BH"],
   [/\b(clinic|physician office|doctor'?s office|ambulatory|outpatient)\b/i, "AMB"],
   [/\b(home health)\b/i, "HH"],
@@ -295,31 +297,76 @@ const ALIASES: [RegExp, string][] = [
   [/\b(dialysis)\b/i, "DIAL"],
 ];
 
-/** Propose a rule from a phrase. "A or B" / "A / B" → alternatives (mixing unknown); "A and B" / "A & B" → components with unknown quantities; one setting → only. Always `proposed` and never reviewed here. */
+/** Words an upper-case "OR" follows when it is the operating room ("in the OR"), not the conjunction. */
+const BEFORE_ABBREVIATION = new Set(["the", "in", "an", "a", "of", "to", "at", "per", "and", "or", "main", "hybrid", "mock", "generic", "all", "each"]);
+
+/** Split a wording at the word "or" where it joins alternatives. An "or" with nothing on one side is not a
+ *  conjunction, nor is "or suite", nor an "or" inside parentheses ("Pediatric (age 6 or younger)" qualifies one
+ *  setting); an upper-case "OR" after an article or preposition, or before a conjunction, a number or punctuation,
+ *  is the operating room ("at least 20 in the OR", "OR and Endoscopy", "Mock OR 1"). When the two readings are both
+ *  possible, the conjunction wins: a missed setting becomes a question, a conjunction read as a setting plans seats
+ *  nobody asked for. */
+export function splitAlternatives(text: string): string[] {
+  const parts: string[] = [];
+  let from = 0;
+  for (const m of text.matchAll(/\bor\b/gi)) {
+    const before = text.slice(from, m.index).trim();
+    const after = text.slice(m.index! + m[0].length).trim();
+    if (!before || !after) continue;
+    if (/^suite\b/i.test(after)) continue;
+    const head = text.slice(0, m.index);
+    if (head.split("(").length > head.split(")").length) continue;
+    if (m[0] === "OR") {
+      const prev = (before.match(/([A-Za-z]+|[^\sA-Za-z])$/)?.[0] ?? "").toLowerCase();
+      if (BEFORE_ABBREVIATION.has(prev) || /^[^a-z0-9)]$/.test(prev)) continue;
+      if (/^(and\b|or\b|[0-9,;:.\/&+)])/i.test(after)) continue;
+    }
+    parts.push(before);
+    from = m.index! + m[0].length;
+  }
+  parts.push(text.slice(from).trim());
+  return parts;
+}
+
+/** Propose a rule from a phrase. "A or B" / "A / B" → alternatives (mixing unknown); "A and B" / "A & B" → components with unknown quantities; one setting → only. Always `proposed` and never reviewed here.
+ *  A part of "A or B" that names no known setting is never dropped silently: the rule holds the settings that were recognized, reads `needs-review`, and asks about the part by name. */
 export function proposeRuleFromText(text: string, knownSettings: Set<string> = KNOWN_SETTINGS, prefer: Set<string> = new Set()): SettingRuleSpec | null {
   const t = text.trim();
   if (!t) return null;
   // "Operating room" is the OR suite (ORS, surgical technology) or the C-arm setting (OR, radiography): the caller's context decides.
   const SIBLINGS: Record<string, string> = { OR: "ORS", ORS: "OR" };
   const pickSibling = (codes: string[]) => { const both = codes.filter((c) => SIBLINGS[c] && codes.includes(SIBLINGS[c])); if (both.length !== 2) return codes; const keep = both.find((c) => prefer.has(c)) ?? "ORS"; return codes.filter((c) => c === keep || !both.includes(c)); };
-  const parts = t.split(/\s*(?:\bor\b|\/)\s*/i);
+  const orParts = splitAlternatives(t);
+  const parts = orParts.flatMap((p) => p.split(/\s*\/\s*/));
   const andParts = t.split(/\s*(?:\band\b|&|\+)\s*/i);
   const codesOf = (s: string) => { const out: string[] = []; for (const [re, code] of ALIASES) if (re.test(s) && knownSettings.has(code) && !out.includes(code)) out.push(code); return pickSibling(out); };
+  // Every setting the wording names, read part by part so the conjunction itself is never matched.
+  const codesOfAll = () => pickSibling([...new Set(orParts.flatMap(codesOf))]);
   const questions: string[] = [];
   // "Chest & Bone", "Trauma / Emergency": every part names the SAME setting — one setting, not a compound rule.
   const sameSetting = (ps: string[]) => ps.length > 1 && ps.every((p) => codesOf(p).length === 1) && new Set(ps.map((p) => codesOf(p)[0])).size === 1;
-  if (sameSetting(parts) || sameSetting(andParts)) { const code = codesOf(t)[0]; return { rule: { kind: "only", setting: code }, mixing: "allowed", continuity: "unknown", scope: "learner", sourceText: t, status: "proposed", questions: [`"${t}" reads as one setting (${code}) — confirm.`] }; }
+  if (sameSetting(parts) || sameSetting(andParts)) { const code = codesOfAll()[0]; return { rule: { kind: "only", setting: code }, mixing: "allowed", continuity: "unknown", scope: "learner", sourceText: t, status: "proposed", questions: [`"${t}" reads as one setting (${code}) — confirm.`] }; }
   if (parts.length > 1 && parts.every((p) => codesOf(p).length === 1)) {
     const settings = parts.map((p) => codesOf(p)[0]);
     questions.push(`"${t}" reads as alternatives (${settings.join(" or ")}): is each an approved substitute for the others?`);
     return { rule: { kind: "any-of", settings }, mixing: "unknown", continuity: "unknown", scope: "learner", sourceText: t, status: "proposed", questions };
+  }
+  // "A or B" where a part names no known setting: keep what was recognized, and ask about the rest by name.
+  const unrecognized = orParts.length > 1 ? orParts.filter((p) => codesOf(p).length === 0) : [];
+  if (unrecognized.length) {
+    const settings = codesOfAll();
+    if (!settings.length) return null;
+    for (const u of unrecognized) questions.push(`"${u}" in "${t}" is not a setting Rosie recognizes — which setting is it, and is it accepted as an alternative?`);
+    if (settings.length === 1) return { rule: { kind: "only", setting: settings[0] }, mixing: "allowed", continuity: "unknown", scope: "learner", sourceText: t, status: "needs-review", questions };
+    questions.push(`"${t}" reads as alternatives (${settings.join(" or ")}): is each an approved substitute for the others?`);
+    return { rule: { kind: "any-of", settings }, mixing: "unknown", continuity: "unknown", scope: "learner", sourceText: t, status: "needs-review", questions };
   }
   if (andParts.length > 1 && andParts.every((p) => codesOf(p).length === 1)) {
     const settings = andParts.map((p) => codesOf(p)[0]);
     questions.push(`"${t}" reads as both required (${settings.join(" and ")}): how much exposure is required in each?`);
     return { rule: { kind: "all-of", components: settings.map((setting) => ({ setting, quantity: null })) }, mixing: "allowed", continuity: "unknown", scope: "learner", sourceText: t, status: "proposed", questions };
   }
-  const all = codesOf(t);
+  const all = codesOfAll();
   if (all.length === 1) return { rule: { kind: "only", setting: all[0] }, mixing: "allowed", continuity: "unknown", scope: "learner", sourceText: t, status: "proposed", questions: [`"${t}" reads as ${all[0]} only — confirm no other setting is accepted.`] };
   if (all.length > 1) return { rule: { kind: "any-of", settings: all }, mixing: "unknown", continuity: "unknown", scope: "learner", sourceText: t, status: "needs-review", questions: [`"${t}" names ${all.join(", ")} without saying whether they are alternatives or all required.`] };
   return null;
