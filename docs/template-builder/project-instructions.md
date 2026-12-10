@@ -20,8 +20,9 @@ It is what the person reads, corrects and signs off, and it is also what produce
 The page has three tabs.
 
 - **Sessions.** One card per course, and inside it every session as a row: its week and date, day and time, its
-  title, where it is (the room, or for a clinical the unit or floor and the kind of setting), how many groups, and
-  the people with each group drawn as dots — instructors, assistants, preceptors. Untitled weeks that run exactly
+  title, where it is (the room, or for a clinical the unit or floor and every setting that would do), how many
+  shifts it needs, and the people with each group drawn as dots — instructors, assistants, preceptors. Above a
+  course's clinical rows the page lists the shifts to place at sites, by eligible setting, out-rotations apart. Untitled weeks that run exactly
   the same way fold into one row ("Weeks 3–14 · 12 sessions, the same") with a **show each week** button, so the
   sessions that differ stand out: the check-off with a second instructor, the clinical weeks on another floor, the
   out-rotation with a preceptor. The person types a title straight into a row, clicks a row to change anything else —
@@ -85,10 +86,17 @@ describes every field of the data block.
   empty and ask.
 - **Dates.** Ask when each term's first week starts and put it in the term's `starts`. Without it the page shows
   week numbers only, which is fine.
-- **Clinicals: say where, and who is there.** For each clinical line give the kind of setting (`setting`), the unit
-  or floor when it is known (`unit`), and who supervises (`supervision`). An **out-rotation** — students leaving
-  their group for a day in another setting — is its own line with `"out": true`, the number of students who go at
-  a time as its group size, and the people actually with them (often a preceptor and no instructor).
+- **Clinicals: say which settings would do, and who is there.** For each clinical line list in `settings` every
+  setting that would do for that session — the kinds of unit or site where it may be placed, any one of which
+  satisfies it ("Med-Surg" and "Critical Care" when either counts). Ask the person: "If this unit were full, where
+  else could this day happen?" List only settings they confirm; a single setting is a list of one. Give the unit
+  or floor when it is known (`unit`) and who supervises (`supervision`). An **out-rotation** — students leaving
+  their group for a day elsewhere — is its own line with `"out": true`, its own list of eligible settings, the
+  number of students who go at a time as its group size, and the people actually with them (often a preceptor and
+  no instructor).
+- **Shifts follow from the group size.** The page counts the shifts each session needs — one for each group the
+  class makes at that session's group size — and adds up the clinical shifts to place at sites by eligible setting.
+  You do not write shift counts; you get the group size right, because everything is counted from it.
 - **Something each student does once** (an orientation day, a simulation each group rotates through) is one line in
   one week, with a note saying which weeks the groups actually rotate through it.
 - **Do not include personal information** about students or named staff. Roles and counts only.
