@@ -2,11 +2,58 @@
 
 A template is a program broken into **terms**, terms into **courses**, and courses into **sessions**. A session is
 one meeting of one group: a class period, a lab block, a clinical or work-based shift. Rosie reads sessions and
-nothing else; everything it calculates comes from them.
+nothing else; everything it calculates comes from them. On the review page a course's sessions are written as a
+few **lines** ("every Tuesday, weeks 1–7"); the page expands each line into its sessions.
 
-## The Sessions sheet: one row per session
+## The review page's data block
 
-Use these column headers exactly. Rosie recognizes them by name, in any order.
+You write this; the page turns it into the cards the person sees and into the rows Rosie reads.
+
+```json
+{
+  "provider": "…", "program": "…", "credential": "…",
+  "classSize": 40, "classSizeSource": "where that number came from",
+  "teachingHours": 16, "workWeek": 40, "loadSource": "the provider's load policy",
+  "prepared": "Prepared 3 March from the weekly schedule and catalog page",
+  "terms": [ { "name": "Term 1", "semester": "Fall", "weeks": 15, "courses": [ {
+    "code": "HSC 101", "title": "Foundations of Patient Care", "credits": 6,
+    "catalog": { "Class": 45, "Lab": 21, "Clinical": 48 },
+    "confirmed": false,
+    "meetings": [ { "type": "Lab", "label": "Simulation", "weeks": "1-7, 9", "day": "Tue", "start": "09:00", "end": "12:00",
+                    "groupSize": 10, "instructors": 1, "assistants": 0.5, "preceptors": 0, "credit": 2.5,
+                    "location": "Skills lab", "delivery": "In-person", "setting": "Long-Term Care", "supervision": "Instructor-led",
+                    "note": "What the source said, and the source." } ],
+    "questions": [ { "ask": "What you assumed or still need", "why": "What changes if it is wrong", "answer": "" } ]
+  } ] } ]
+}
+```
+
+| Field | Meaning | Leave it out when |
+|---|---|---|
+| `classSize` | Students sitting the program together — not a cap | it is not known (ask) |
+| `teachingHours`, `workWeek` | A full-time instructor's hours with students, and their work week. The page divides them to get the workload credit per teaching hour | the provider has no stated load |
+| `catalog` | The catalog's hours for the course, by Class / Lab / Clinical | the catalog does not say |
+| `type` | Class, Lab or Clinical (Clinical also covers work-based learning) | never |
+| `label` | A short name for the line | it adds nothing |
+| `weeks` | The weeks of the term it happens in: "1-15", "1-7, 9", "8" | they are not known (the page shows "Still needed") |
+| `day`, `start`, `end` | Mon…Sun and 24-hour clock times | there is no fixed day or time |
+| `hours` | Length in hours, only when there is no clock window (online work, a placement on the site's schedule) | `start` and `end` are given |
+| `groupSize` | The most students in ONE group | it is not known |
+| `instructors`, `assistants`, `preceptors` | People needed for one group; a shared person is a fraction | zero (assistants, preceptors) |
+| `credit` | Workload credit per teaching hour for this line only. Leave it out to use the program's. Write `null` when it is genuinely not known | it is the program's |
+| `location` | The room or kind of place: Classroom, Skills lab, Simulation lab, Clinical site, Online, or the provider's own room name | not known |
+| `delivery` | In-person (the default), Online — synchronous, Online — asynchronous, Hybrid, HyFlex | in person |
+| `setting`, `supervision` | For Clinical lines: the kind of site, and Instructor-led / Preceptor-led / Observation | not Clinical |
+| `note` | One or two sentences: what the source said, any reading, the source | never |
+| `confirmed`, `answer` | The person's ticks and answers. Start them false and empty; keep whatever a saved page holds | — |
+
+A line with a missing figure Rosie needs (weeks, length, group size, instructors, workload credit) shows **Still
+needed** in red on the page. That is the right outcome when the figure is not known.
+
+## The rows Rosie reads
+
+The page writes these columns itself, one row per session. They are listed so you can answer questions about them
+and read the "Show every session" table.
 
 | Column | What goes in it | A usable answer looks like |
 |---|---|---|
@@ -35,7 +82,6 @@ Use these column headers exactly. Rosie recognizes them by name, in any order.
 | Clinical mode | Instructor-led, Preceptor-led, Simulation or Observation | Instructor-led |
 | Notes | What the source said, any reading you made, and the source | see below |
 
-Leave a cell empty when the answer is not known. Never put 0 for "unknown".
 
 ## How Rosie uses the figures
 
@@ -46,9 +92,9 @@ Leave a cell empty when the answer is not known. Never put 0 for "unknown".
   groups is a fraction: one extra instructor helping four groups at once is 0.25 each.
 - **Workload multiplier (policy).** How the provider turns teaching time into workload. If a full-time instructor
   teaches 16 hours of a 40-hour week, each teaching hour is credited 40 ÷ 16 = 2.5 hours. Ask for the provider's
-  workload or load policy; if it is stated another way (credit-hour loads, percent of effort), record their rule in
-  their words on the Program sheet, show the arithmetic that converts it, and put the conversion on Please confirm.
-  If they have no stated policy, leave the multiplier empty and say so.
+  workload or load policy; if it is stated another way (credit-hour loads, percent of effort), put their rule in
+  `loadSource` in their words, show the arithmetic that converts it in the chat, and add a question asking them to
+  confirm the conversion. If they have no stated policy, leave `teachingHours` out and say so.
 - **Weeks.** Rosie places each session in its week of the term, so it can tell that a lab runs weeks 1–7 and
   clinicals weeks 8–13. "Meets all semester" is not enough when something starts late, stops early or skips a week.
 - **Clinical and work-based seats.** A Clinical row at a site, with a Rotation type, asks that kind of site for
@@ -56,28 +102,25 @@ Leave a cell empty when the answer is not known. Never put 0 for "unknown".
 - **Simulation on campus is a Lab row.** Rosie treats any session held in a campus room (Classroom, Skills lab,
   Simulation lab, Computer lab) as on campus even if it is typed Clinical: it becomes a lab and asks no site for
   anything. So write an on-campus simulation as Session type Lab, Location *Simulation lab*, Session title
-  *Simulation*, and say in the Notes when it stands in for a clinical day. Its hours then count as lab hours; say so
-  in the Difference column if the provider counts them as clinical.
+  *Simulation*, and say in the note when it stands in for a clinical day. Its hours then count as lab hours; say so
+  in the note if the provider counts them as clinical.
 - **Preceptors.** For a precepted placement, one student to one preceptor is Max students 1 and Preceptors 1. If
   instructors are responsible for students but not present, Faculty is the share of an instructor per student, and
   the Notes say how that share was worked out.
 
 ## Patterns that come up
 
-- **Weekly class.** One row per week it meets, same day and times.
-- **Hybrid or partly online.** In-person weeks carry the day and time. Asynchronous weeks are Delivery mode
-  *Online — asynchronous*, Location *Online*, no day or time, and the length of the class period they replace.
-- **Groups at different times.** Still one row per week. Put the times of the other groups in the Notes ("four
-  groups 12:00–13:50, four 14:00–15:50").
-- **A block before placements.** Lab rows in the first weeks, clinical rows after, each in its own weeks.
-- **Each student once.** One row. Notes say how the groups rotate and across which weeks.
-- **A choice between courses** (an elective, a pathway). One course row group whose Max students makes one group per
-  choice, with the choices named in the title and Notes.
-- **Work-based learning** (internship, apprenticeship on-the-job hours, practicum). Session type Clinical, Location
-  the kind of site, Clinical mode *Preceptor-led* when a workplace mentor supervises.
-
-## What goes on the Program sheet
-
-Provider name and type; program name, credential and program type; class size (the number sitting the program, not
-a cap) and where that number came from; each term's name, semester and number of weeks; the full-time teaching load
-and work week behind the multipliers, in the provider's words and as a number; the sources used, with dates.
+- **Weekly class.** One line: its day, times and weeks.
+- **Hybrid or partly online.** One line for the in-person weeks with the day and time. One line for the other weeks
+  with `delivery` *Online — asynchronous*, `location` *Online*, no day or time, and `hours` set to the length of the
+  class period they replace.
+- **Groups at different times.** Still one line. Put the other groups' times in the note ("four groups 12:00–1:50,
+  four 2:00–3:50").
+- **A block before placements.** A Lab line for the first weeks, a Clinical line for the weeks after.
+- **Some weeks differ.** Give them their own line: weeks "1-12" as usual, week "13" with the extra instructor.
+- **Each student once.** One line in one week. The note says how the groups rotate and across which weeks.
+- **A choice between courses** (an elective, a pathway). One course whose group size makes one group per choice,
+  with the choices named in the title and note.
+- **Work-based learning** (internship, apprenticeship on-the-job hours, practicum). Type Clinical, `location` the kind
+  of site, `supervision` *Preceptor-led* when a workplace mentor supervises; `hours` per shift when the schedule is
+  the workplace's.

@@ -1345,3 +1345,30 @@ The owner asked about Cape Fear's nursing transition track, which "merges with t
 - An import that creates the program from the workbook, for a provider that is not in Rosie yet (a new provider also needs its institution and family).
 - A Rosie connector so the template goes from the chat into Rosie without a download.
 - Rosie's own export in this six-sheet layout, so an existing template can be reviewed the same way.
+
+### Template builder: the review is a web page, not a workbook (2026-12-10)
+
+**What the owner said:** "I really just want the output to be really simple and easy to follow. The sessions are the most important from a per-course perspective. It is way too data heavy from a user perspective. It needs to be really pretty — hopefully not Excel, but like an HTML they can edit."
+
+**The rule built.** The six-sheet workbook of the entry above is withdrawn (its layout file, sample workbook and build script are deleted). In its place, `docs/template-builder/review-page.html`: one self-contained page, no outside files.
+- **One card per course.** A course's sessions are written as a few plain lines — "Lab · Tuesdays · 9:00 am–12:00 pm · weeks 1–7 · 4 groups of up to 10 · 1 instructor a group" — each with a one-line note of what the source said. Under them: the hours a student gets beside the catalog's, any open question in yellow with a box for the answer, and a **Looks right?** button. A bar at the top counts courses checked and questions answered.
+- **Editable in place.** Clicking a line opens its fields (weeks, day, times, group size, instructors, assistants, preceptors, workload credit, place, delivery, kind of site, note); class size and teaching load are editable at the top and everything recalculates. A line can be added or removed.
+- **The rows are still there, one click away.** *Show every session* lists each week's row with its group size, instructors and workload credit.
+- **Two buttons.** *Save my changes* downloads the page with the current data inside it, so it reopens as left. *Download for Rosie* writes tab-separated text in the importer's columns, and shows the same text to copy if a download is blocked.
+- **The line is the unit, not the row.** The data block holds meetings ("weeks 1-7"), and the page expands them into sessions, numbered in week order within a course and type. The sample's six lines become 44 rows.
+- **Missing is not zero, on the page.** A line without its weeks, length, group size, instructors or workload credit shows "Still needed" in red and exports an empty cell.
+- **Claude fills in one block.** The instructions tell the Project to copy the page exactly and change only its JSON data; `rosie-template-format.md` documents that block.
+
+**What is tested.** `test/templatebuilder.test.ts` (13) runs the page's own arithmetic (the block between `CORE-START` and `CORE-END`) and reads its output back through `src/lib/sheetimport.ts`: all columns but *End time* recognized, the sample's 44 sessions imported with nothing skipped or flagged, card hours equal to the sums of the rows, unknown figures empty, notes unable to break the file. In a browser the page was opened, a line edited, a course ticked, a question answered, both downloads taken and the saved page reopened with its changes.
+
+**Not verified:** the page has not been produced by a Claude Project in a live conversation. Whether a download starts inside Claude's page viewer depends on that viewer; the copy box is the fallback, and the saved page works in any browser.
+
+**Unchanged from the entry above:** the import needs the program created in Rosie first and its class size, load and term weeks entered by hand; end times and other groups' times are not read; on-campus simulation is a Lab line.
+
+**Audit:** not rerun; no seed or app code changed. Tests: 854 in all. Types and the production build are clean.
+
+**Follow-ups, listed not done:**
+- The owner agreed to closing the import gaps in Rosie: an import that creates the program from the page's file and reads class size, load, term weeks and end times. Not started; the page's format had to settle first.
+- A try-out of the Project with one real program.
+- A per-session exception without adding a line (one week's different time), and drag-to-reorder.
+- Rosie exporting an existing template as this page, so current templates can be reviewed the same way.

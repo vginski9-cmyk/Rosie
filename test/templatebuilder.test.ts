@@ -1,81 +1,111 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import * as XLSX from "xlsx";
-import { detectHeader, rowsToSessions, IMPORT_FIELDS } from "../src/lib/sheetimport";
+import { detectHeader, rowsToSessions, textToRows, IMPORT_FIELDS } from "../src/lib/sheetimport";
 
-// The template-builder Project (docs/template-builder): education staff build a program template with Claude and get a
-// review workbook whose Sessions sheet Rosie imports. These tests hold the kit to the importer: the documented column
-// headers are the ones Rosie recognizes, and the sample workbook reads back in whole.
+// The template-builder Project (docs/template-builder): education staff build a program template with Claude on a
+// review page — one card per course, each course's sessions written as a few plain lines — and the page writes the
+// file Rosie imports. These tests run the page's own arithmetic (the block between CORE-START and CORE-END) and
+// read its output back through Rosie's importer.
 
 const DIR = "docs/template-builder";
-const wb = XLSX.read(readFileSync(`${DIR}/sample-review-workbook.xlsx`), { type: "buffer" });
-const rowsOf = (name: string) => XLSX.utils.sheet_to_json<unknown[]>(wb.Sheets[name], { header: 1, raw: true, defval: null });
-const format = readFileSync(`${DIR}/rosie-template-format.md`, "utf8");
-const documented = [...format.matchAll(/^\| ([A-Z][^|]*?) \| /gm)].map((m) => m[1]).filter((h) => h !== "Column");
+const html = readFileSync(`${DIR}/review-page.html`, "utf8");
+const core = html.slice(html.indexOf("/* CORE-START"), html.indexOf("/* CORE-END */"));
+type Meeting = Record<string, unknown>;
+type Data = { classSize: number | null; teachingHours: number | null; workWeek: number | null; terms: { semester: string; courses: { code: string; title: string; meetings: Meeting[]; questions?: { ask: string }[] }[] }[] };
+const page = new Function(`${core}; return { HEADERS, parseWeeks, lengthOf, programCredit, creditOf, groupsOf, courseHours, expand, toTSV, gapsOf };`)() as {
+  HEADERS: string[]; parseWeeks: (t: unknown) => number[]; lengthOf: (m: Meeting) => number | null; programCredit: (d: Partial<Data>) => number | null; creditOf: (m: Meeting, d: Partial<Data>) => number | null;
+  groupsOf: (m: Meeting, d: Partial<Data>) => number | null; courseHours: (c: { meetings: Meeting[] }) => Record<string, number>; expand: (d: Data) => unknown[][]; toTSV: (d: Data) => string; gapsOf: (m: Meeting, d: Partial<Data>) => string[];
+};
+const sample = JSON.parse(/<script type="application\/json" id="template-data">([\s\S]*?)<\/script>/.exec(html)![1]) as Data;
+const imported = (d: Data) => { const rows = textToRows(page.toTSV(d)); const det = detectHeader(rows)!; return { rows, det, ...rowsToSessions(rows, det) }; };
 
-describe("the template-builder kit", () => {
-  it("the sample workbook has the six sheets, in the order the layout gives", () => {
-    expect(wb.SheetNames).toEqual(["Start here", "Program", "Courses at a glance", "Week by week", "Please confirm", "Sessions"]);
-    const layout = readFileSync(`${DIR}/review-workbook-layout.md`, "utf8");
-    expect([...layout.matchAll(/^## \d\. (.+)$/gm)].map((m) => m[1])).toEqual(wb.SheetNames);
+describe("the review page's arithmetic", () => {
+  it("reads weeks written the way people write them", () => {
+    expect(page.parseWeeks("1-7, 9, 11–13")).toEqual([1, 2, 3, 4, 5, 6, 7, 9, 11, 12, 13]);
+    expect([page.parseWeeks("8"), page.parseWeeks("3, 1, 3"), page.parseWeeks("5-3"), page.parseWeeks(""), page.parseWeeks("all term"), page.parseWeeks(null)]).toEqual([[8], [1, 3], [3, 4, 5], [], [], []]);
   });
-  it("Rosie picks the Sessions sheet: its header names the most columns of any sheet", () => {
-    const mapped = Object.fromEntries(wb.SheetNames.map((n) => [n, Object.keys(detectHeader(rowsOf(n))?.map ?? {}).length]));
-    expect(mapped.Sessions).toBe(23);
-    for (const n of wb.SheetNames) if (n !== "Sessions") expect(mapped[n], n).toBeLessThan(mapped.Sessions);
+  it("a session's length is its clock window, or the stated hours when there is no window — never a guess", () => {
+    expect([page.lengthOf({ start: "09:00", end: "11:50" }), page.lengthOf({ start: "06:30", end: "14:30" }), page.lengthOf({ hours: 1.83 }), page.lengthOf({ hours: 8, start: "07:00", end: "15:30" })]).toEqual([2.83, 8, 1.83, 8]);
+    expect([page.lengthOf({}), page.lengthOf({ start: "09:00" }), page.lengthOf({ start: "12:00", end: "09:00" })]).toEqual([null, null, null]);
   });
-  it("every documented column is in the sample and is recognized — only End time is for readers alone", () => {
-    const rows = rowsOf("Sessions"); const det = detectHeader(rows)!;
-    expect(rows[0]).toEqual(documented);
-    expect(det.headerRow).toBe(0);
-    expect(det.unmapped.map((u) => u.header)).toEqual(["End time"]);
-    expect(Object.fromEntries(Object.entries(det.map).map(([i, f]) => [rows[0][Number(i)], f]))).toEqual({
-      Term: "termNumber", Semester: "semester", "Course code": "courseCode", "Course title": "courseTitle", "Session type": "kind", "Session number": "number", "Session title": "title",
-      "Delivery mode": "deliveryMode", Location: "location", Week: "week", Day: "dayOfWeek", "Start time": "startTime", "Length (hours)": "lengthHours", "Max students": "maxStudents",
-      Faculty: "facultyNeeded", "Faculty policy": "facultyContactPolicy", "Support staff": "supportStaffNeeded", "Support policy": "supportContactPolicy",
-      Preceptors: "preceptorsNeeded", "Preceptor policy": "preceptorContactPolicy", "Rotation type": "rotationType", "Clinical mode": "clinicalMode", Notes: "notes",
-    });
-    // The two importer fields the kit does not ask for.
-    expect(IMPORT_FIELDS.filter((f) => !Object.values(det.map).includes(f))).toEqual(["experiences", "progression"]);
+  it("workload credit is the work week ÷ the teaching hours; a line can set its own or say it is not known", () => {
+    const d = { teachingHours: 16, workWeek: 40 };
+    expect([page.programCredit(d), page.programCredit({ teachingHours: 12, workWeek: 40 }), page.programCredit({ workWeek: 40 }), page.programCredit({ teachingHours: null, workWeek: 40 })]).toEqual([2.5, 3.33, null, null]);
+    expect([page.creditOf({}, d), page.creditOf({ credit: 1 }, d), page.creditOf({ credit: null }, d)]).toEqual([2.5, 1, null]);
   });
-  it("the sample's rows read back as sessions with nothing skipped and nothing flagged", () => {
-    const rows = rowsOf("Sessions"); const r = rowsToSessions(rows, detectHeader(rows)!);
-    expect([r.sessions.length, r.skipped, r.issues]).toEqual([rows.length - 1, 0, []]);
-    const of = (code: string, kind: string) => r.sessions.filter((s) => s.courseCode === code && s.kind === kind);
-    expect([of("HSC 101", "CLASS").length, of("HSC 101", "LAB").length, of("HSC 101", "CLINICAL").length, of("HSC 105", "CLASS").length]).toEqual([15, 8, 6, 15]);
-    // A weekly class on its day and clock window; a lab in groups of 10 with a shared assistant; clinical days in their own weeks.
-    expect(of("HSC 101", "CLASS")[0]).toMatchObject({ termNumber: 1, semester: "Fall", week: 1, dayOfWeek: "Mon", startTime: "09:00", lengthHours: 2.83, maxStudents: 40, facultyNeeded: 1, facultyContactPolicy: 2.5 });
-    expect(of("HSC 101", "LAB").filter((s) => s.title !== "Simulation").map((s) => s.week)).toEqual([1, 2, 3, 4, 5, 6, 7]);
-    expect(of("HSC 101", "LAB")[0]).toMatchObject({ maxStudents: 10, supportStaffNeeded: 0.5, location: "Skills lab" });
-    expect(of("HSC 101", "CLINICAL").filter((s) => s.clinicalMode === "Instructor-led").map((s) => [s.week, s.rotationType, s.maxStudents, s.lengthHours])).toEqual([8, 9, 10, 11, 12, 13].map((w) => [w, "Long-Term Care", 8, 8]));
-    // A simulation each group takes once: one Lab row on campus (Rosie reads any session in a campus room as on campus), two instructors and a technician.
-    expect(of("HSC 101", "LAB").filter((s) => s.title === "Simulation").map((s) => [s.week, s.location, s.facultyNeeded, s.supportStaffNeeded, s.rotationType])).toEqual([[8, "Simulation lab", 2, 1, null]]);
-    expect(of("HSC 101", "CLINICAL").every((s) => s.location === "Clinical site")).toBe(true);
-    // Hybrid: four meetings in person, eleven weeks online with no day or time; an unknown multiplier stays empty, never zero.
-    const sem = of("HSC 105", "CLASS");
-    expect([sem.filter((s) => s.dayOfWeek === "Wed").map((s) => s.week), sem.filter((s) => /asynchronous/.test(s.deliveryMode ?? "")).every((s) => s.dayOfWeek === null && s.startTime === null && s.location === "Online")]).toEqual([[1, 5, 10, 15], true]);
-    expect(sem.every((s) => s.facultyContactPolicy === null)).toBe(true);
-    // Session numbers count up in week order within a course and type.
-    for (const [code, kind] of [["HSC 101", "CLASS"], ["HSC 101", "CLINICAL"], ["HSC 105", "CLASS"]]) expect(of(code, kind).map((s) => s.number)).toEqual(of(code, kind).map((_, i) => i + 1));
+  it("groups are the class size ÷ the most one group holds, rounded up", () => {
+    expect([page.groupsOf({ groupSize: 10 }, { classSize: 40 }), page.groupsOf({ groupSize: 8 }, { classSize: 40 }), page.groupsOf({ groupSize: 7 }, { classSize: 80 }), page.groupsOf({}, { classSize: 40 }), page.groupsOf({ groupSize: 10 }, { classSize: null })]).toEqual([4, 5, 12, null, null]);
   });
-  it("the summary's hours are the sums of the session rows, and every flagged reading is on Please confirm", () => {
-    const rows = rowsOf("Sessions"); const r = rowsToSessions(rows, detectHeader(rows)!);
-    const sum = (code: string, kind: string) => Math.round(r.sessions.filter((s) => s.courseCode === code && s.kind === kind).reduce((n, s) => n + (s.lengthHours ?? 0), 0) * 100) / 100;
-    const glance = rowsOf("Courses at a glance");
-    expect(glance[1][6]).toBe(`Class ${sum("HSC 101", "CLASS")} · lab ${sum("HSC 101", "LAB")} · clinical ${sum("HSC 101", "CLINICAL")}`);
-    expect(glance[2][6]).toBe(`Class ${sum("HSC 105", "CLASS")}`);
-    const flagged = new Set(r.sessions.filter((s) => /READING|OPEN/.test(s.notes ?? "")).map((s) => s.courseCode));
-    const confirm = new Set(rowsOf("Please confirm").slice(1).map((row) => row[1]));
-    expect([...flagged].sort()).toEqual([...confirm].sort());
-  });
-  it("the instructions carry the rules the kit depends on", () => {
-    const text = readFileSync(`${DIR}/project-instructions.md`, "utf8");
-    for (const rule of ["Missing is not zero", "Length is the clock window", "One row is one meeting of one group", "Do not include personal information", "Please confirm", "Design & sequence"]) expect(text).toContain(rule);
+  it("says what a line still needs instead of filling it in", () => {
+    const d = { classSize: 40, teachingHours: 16, workWeek: 40 };
+    expect(page.gapsOf({ type: "Class", weeks: "1-15", start: "09:00", end: "11:50", groupSize: 40, instructors: 1 }, d)).toEqual([]);
+    expect(page.gapsOf({ type: "Lab" }, { classSize: 40 })).toEqual(["which weeks", "how long", "group size", "instructors", "workload credit"]);
+    expect(page.gapsOf({ type: "Class", weeks: "1-4", hours: 2, groupSize: 20, instructors: 1, credit: null }, d)).toEqual(["workload credit"]);
   });
 });
 
-describe("what the importer does with a clinical row in a campus room", () => {
-  it("reads it as a lab on campus and says so — why the kit writes on-campus simulation as a Lab row", () => {
+describe("the page's file, read by Rosie's importer", () => {
+  it("writes the columns the importer recognizes — only End time is for readers alone", () => {
+    const { rows, det } = imported(sample);
+    expect(rows[0]).toEqual(page.HEADERS);
+    expect(det.headerRow).toBe(0);
+    expect(det.unmapped.map((u) => u.header)).toEqual(["End time"]);
+    expect(Object.keys(det.map)).toHaveLength(23);
+    expect(IMPORT_FIELDS.filter((f) => !Object.values(det.map).includes(f))).toEqual(["experiences", "progression"]);
+    // The format reference lists the same columns, in the same order.
+    const format = readFileSync(`${DIR}/rosie-template-format.md`, "utf8");
+    const listed = [...format.slice(format.indexOf("## The rows Rosie reads")).matchAll(/^\| ([A-Z][^|]*?) \| /gm)].map((m) => m[1]).filter((h) => h !== "Column");
+    expect(listed).toEqual(page.HEADERS);
+  });
+  it("turns the sample's six lines into 44 sessions with nothing skipped and nothing flagged", () => {
+    const r = imported(sample);
+    expect(sample.terms[0].courses.map((c) => c.meetings.length)).toEqual([4, 2]);
+    expect([r.sessions.length, r.skipped, r.issues]).toEqual([44, 0, []]);
+    const of = (code: string, kind: string) => r.sessions.filter((s) => s.courseCode === code && s.kind === kind);
+    expect([of("HSC 101", "CLASS").length, of("HSC 101", "LAB").length, of("HSC 101", "CLINICAL").length, of("HSC 105", "CLASS").length]).toEqual([15, 8, 6, 15]);
+    expect(of("HSC 101", "CLASS")[0]).toMatchObject({ termNumber: 1, semester: "Fall", courseTitle: "Foundations of Patient Care", week: 1, dayOfWeek: "Mon", startTime: "09:00", lengthHours: 2.83, maxStudents: 40, facultyNeeded: 1, facultyContactPolicy: 2.5, deliveryMode: "In-person" });
+    expect(of("HSC 101", "LAB").map((s) => [s.week, s.title, s.maxStudents, s.facultyNeeded, s.supportStaffNeeded])).toEqual([...[1, 2, 3, 4, 5, 6, 7].map((w) => [w, null, 10, 1, 0.5]), [8, "Simulation", 8, 2, 1]]);
+    expect(of("HSC 101", "CLINICAL").map((s) => [s.week, s.rotationType, s.clinicalMode, s.maxStudents, s.lengthHours, s.location])).toEqual([8, 9, 10, 11, 12, 13].map((w) => [w, "Long-Term Care", "Instructor-led", 8, 8, "Clinical site"]));
+    // Hybrid: four meetings on their day, eleven online weeks with no day or time; a credit that is not known stays empty, never zero.
+    const sem = of("HSC 105", "CLASS");
+    expect(sem.map((s) => s.week)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
+    expect(sem.map((s) => s.number)).toEqual(sem.map((_, i) => i + 1)); // numbered in week order across both lines
+    expect(sem.filter((s) => s.dayOfWeek === "Wed").map((s) => s.week)).toEqual([1, 5, 10, 15]);
+    expect(sem.filter((s) => /asynchronous/.test(s.deliveryMode ?? "")).every((s) => s.dayOfWeek === null && s.startTime === null && s.location === "Online" && s.lengthHours === 1.83)).toBe(true);
+    expect(sem.every((s) => s.facultyContactPolicy === null)).toBe(true);
+  });
+  it("the hours on a course card are the sums of its sessions", () => {
+    const r = imported(sample);
+    for (const c of sample.terms[0].courses) {
+      const sum = (kind: string) => Math.round(r.sessions.filter((s) => s.courseCode === c.code && s.kind === kind).reduce((n, s) => n + (s.lengthHours ?? 0), 0) * 100) / 100;
+      expect(page.courseHours(c)).toEqual({ Class: sum("CLASS"), Lab: sum("LAB"), Clinical: sum("CLINICAL") });
+    }
+    expect(page.courseHours(sample.terms[0].courses[0])).toEqual({ Class: 42.45, Lab: 24, Clinical: 48 });
+  });
+  it("a figure nobody gave is an empty cell, and a note with tabs or line breaks cannot break the file", () => {
+    const d: Data = { classSize: null, teachingHours: null, workWeek: 40, terms: [{ semester: "Spring", courses: [{ code: "WLD 110", title: "Cutting\tProcesses", meetings: [{ type: "Lab", weeks: "1-2", day: "Thu", note: "Shop.\nSource: syllabus." }] }] }] };
+    const r = imported(d);
+    expect(r.issues).toEqual([]);
+    expect(r.sessions.map((s) => [s.courseTitle, s.week, s.lengthHours, s.maxStudents, s.facultyNeeded, s.facultyContactPolicy, s.notes])).toEqual([1, 2].map((w) => ["Cutting Processes", w, null, null, null, null, "Shop. Source: syllabus."]));
+  });
+  it("a line with no weeks makes no sessions", () => {
+    expect(page.expand({ classSize: 20, teachingHours: 16, workWeek: 40, terms: [{ semester: "Fall", courses: [{ code: "X 1", title: "X", meetings: [{ type: "Class", groupSize: 20, instructors: 1 }] }] }] })).toEqual([]);
+  });
+});
+
+describe("the kit", () => {
+  it("the instructions carry the rules the kit depends on", () => {
+    const text = readFileSync(`${DIR}/project-instructions.md`, "utf8");
+    for (const rule of ["Missing is not zero", "Length is the clock window", "One line is one way a course meets", "Do not include personal information", "change only the JSON", "Download for Rosie", "Design & sequence"]) expect(text).toContain(rule);
+  });
+  it("the page is one self-contained file with one data block, and its sample is marked as invented", () => {
+    expect(html.match(/id="template-data"/g)).toHaveLength(1);
+    expect(/<link|<script[^>]+src=|https?:\/\//.test(html)).toBe(false);
+    expect((sample as unknown as { illustration: boolean }).illustration).toBe(true);
+    // Every question in the sample belongs to a course, beside the lines it is about.
+    expect(sample.terms[0].courses.map((c) => (c.questions ?? []).length)).toEqual([1, 2]);
+  });
+  it("why on-campus simulation is a Lab line: the importer reads a clinical row in a campus room as a lab", () => {
     const rows = [["Course code", "Session type", "Location", "Clinical mode", "Length (hours)", "Week"], ["HSC 101", "Clinical", "Simulation lab", "Simulation", 3, 8]];
     const r = rowsToSessions(rows, detectHeader(rows)!);
     expect([r.sessions[0].kind, r.sessions[0].clinicalMode, r.issues]).toEqual(["LAB", null, ['Row 2: clinical row at "Simulation lab" read as lab on campus (not a clinical site)']]);

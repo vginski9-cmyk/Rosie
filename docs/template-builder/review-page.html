@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Program template review</title>
+<style>
+  :root { --ink:#16202e; --soft:#5b6878; --faint:#8d98a7; --line:#e3e8ef; --bg:#f5f7fa; --card:#fff; --accent:#c01649; --accent-soft:#fff1f4;
+    --class:#2f7fd1; --lab:#7a5bd0; --clinical:#d9742e; --ok:#1f9d63; --ok-soft:#e8f7ef; --ask:#b7791f; --ask-soft:#fff8e6; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  button, input, select, textarea { font:inherit; color:inherit; }
+  .bar { position:sticky; top:0; z-index:5; background:rgba(255,255,255,.94); backdrop-filter:blur(6px); border-bottom:1px solid var(--line); }
+  .bar-in { max-width:920px; margin:0 auto; padding:10px 16px; display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; }
+  .progress { flex:1 1 220px; min-width:200px; font-size:14px; color:var(--soft); }
+  .track { height:6px; border-radius:6px; background:var(--line); margin-top:5px; overflow:hidden; }
+  .track i { display:block; height:100%; background:var(--ok); border-radius:6px; transition:width .25s; }
+  .btn { border:1px solid var(--line); background:#fff; border-radius:10px; padding:8px 14px; font-size:14px; font-weight:600; cursor:pointer; }
+  .btn:hover { border-color:#c9d2de; }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .btn.small { padding:5px 10px; font-size:13px; font-weight:500; }
+  .btn.quiet { border-color:transparent; color:var(--soft); }
+  main { max-width:920px; margin:0 auto; padding:28px 16px 80px; }
+  h1 { font-size:30px; line-height:1.2; margin:0 0 4px; letter-spacing:-.01em; }
+  .lede { color:var(--soft); margin:0 0 18px; }
+  .facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; margin-bottom:8px; }
+  .fact { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; }
+  .fact b { display:block; font-size:12px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--faint); }
+  .fact input { width:100%; border:0; border-bottom:1px dashed transparent; background:transparent; font-size:18px; font-weight:600; padding:2px 0; }
+  .fact input:hover, .fact input:focus { border-bottom-color:#c9d2de; outline:none; }
+  .fact small { color:var(--soft); font-size:13px; }
+  .how { color:var(--soft); font-size:14px; margin:14px 0 0; }
+  h2 { font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--faint); margin:34px 0 10px; font-weight:700; }
+  .course { background:var(--card); border:1px solid var(--line); border-radius:16px; margin-bottom:14px; overflow:hidden; }
+  .course.done { border-color:#bfe6d0; }
+  .head { display:flex; gap:12px; align-items:flex-start; padding:16px 18px 6px; }
+  .head h3 { margin:0; font-size:19px; line-height:1.3; flex:1; }
+  .head h3 span { color:var(--faint); font-weight:500; margin-right:6px; }
+  .check { display:inline-flex; gap:7px; align-items:center; border:1px solid var(--line); border-radius:999px; padding:6px 12px; font-size:14px; font-weight:600; cursor:pointer; background:#fff; white-space:nowrap; }
+  .done .check { background:var(--ok-soft); border-color:#bfe6d0; color:var(--ok); }
+  .meets { list-style:none; margin:0; padding:4px 10px 6px; }
+  .meet { display:flex; gap:12px; padding:9px 8px; border-radius:12px; cursor:pointer; }
+  .meet:hover { background:var(--bg); }
+  .dot { flex:none; width:10px; height:10px; border-radius:50%; margin-top:7px; }
+  .Class .dot { background:var(--class); } .Lab .dot { background:var(--lab); } .Clinical .dot { background:var(--clinical); }
+  .meet p { margin:0; }
+  .meet .what { font-weight:600; }
+  .meet .what em { font-style:normal; font-weight:500; color:var(--soft); }
+  .meet .who { color:var(--soft); font-size:14.5px; }
+  .meet .note { color:var(--faint); font-size:13.5px; margin-top:2px; }
+  .gap, .meet .gap { color:#c0392b; font-weight:600; }
+  .edit { margin:0 18px 10px; padding:14px; border:1px solid var(--line); border-radius:12px; background:var(--bg); display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px 12px; align-items:end; }
+  .edit label { font-size:12px; font-weight:600; color:var(--soft); display:block; }
+  .edit input, .edit select, .edit textarea { width:100%; margin-top:3px; padding:7px 9px; border:1px solid #d5dce6; border-radius:8px; background:#fff; font-size:14.5px; }
+  .edit .wide { grid-column:1/-1; }
+  .edit .row { grid-column:1/-1; display:flex; gap:8px; justify-content:space-between; }
+  .foot { display:flex; flex-wrap:wrap; gap:8px 18px; align-items:center; padding:10px 18px 14px; border-top:1px solid var(--line); font-size:14px; color:var(--soft); }
+  .foot b { color:var(--ink); }
+  .foot .spacer { flex:1; }
+  .ask { margin:0 18px 12px; padding:12px 14px; border-radius:12px; background:var(--ask-soft); border:1px solid #f3dfa8; }
+  .ask p { margin:0 0 2px; font-weight:600; }
+  .ask small { color:var(--ask); display:block; margin-bottom:8px; }
+  .ask input { width:100%; padding:8px 10px; border:1px solid #ead9a6; border-radius:8px; background:#fff; }
+  .ask.answered { background:var(--ok-soft); border-color:#bfe6d0; }
+  table.all { width:calc(100% - 36px); margin:0 18px 14px; border-collapse:collapse; font-size:13.5px; }
+  table.all th { text-align:left; color:var(--faint); font-weight:600; padding:4px 8px; border-bottom:1px solid var(--line); }
+  table.all td { padding:4px 8px; border-bottom:1px solid #f0f3f7; font-variant-numeric:tabular-nums; }
+  dialog { border:0; border-radius:16px; padding:22px; max-width:640px; width:calc(100% - 32px); box-shadow:0 20px 60px rgba(15,25,40,.25); }
+  dialog textarea { width:100%; height:220px; font:12px/1.4 ui-monospace,Menlo,monospace; border:1px solid var(--line); border-radius:10px; padding:10px; }
+  @media print { .bar, .btn, .check { display:none !important; } body { background:#fff; } .course { break-inside:avoid; } }
+</style>
+</head>
+<body>
+<div class="bar"><div class="bar-in">
+  <div class="progress"><span id="progress-text"></span><div class="track"><i id="progress-fill"></i></div></div>
+  <button class="btn" id="save-page" title="Download this page with your changes in it">Save my changes</button>
+  <button class="btn primary" id="for-rosie" title="The file Rosie reads">Download for Rosie</button>
+</div></div>
+<main id="app"></main>
+<dialog id="copy-box"><h3 style="margin:0 0 6px">Copy this into Rosie</h3><p style="margin:0 0 10px;color:var(--soft);font-size:14px">If the download did not start: select all of this, copy it, and paste it where Rosie says "Already have this in a spreadsheet?"</p><textarea id="copy-text" readonly></textarea><div style="text-align:right;margin-top:10px"><button class="btn" onclick="this.closest('dialog').close()">Close</button></div></dialog>
+
+<!-- THE TEMPLATE'S DATA. This block is the only part that changes from one program to the next. -->
+<script type="application/json" id="template-data">
+{
+  "illustration": true,
+  "provider": "Example Technical College",
+  "program": "Health Science Certificate",
+  "credential": "Certificate",
+  "classSize": 40,
+  "classSizeSource": "the number sitting the program this fall, from the coordinator",
+  "teachingHours": 16,
+  "workWeek": 40,
+  "loadSource": "the provider's load policy",
+  "prepared": "Illustration only — an invented program",
+  "terms": [
+    { "name": "Term 1", "semester": "Fall", "weeks": 15, "courses": [
+      { "code": "HSC 101", "title": "Foundations of Patient Care", "credits": 6, "catalog": { "Class": 45, "Lab": 21, "Clinical": 48 }, "confirmed": false,
+        "meetings": [
+          { "type": "Class", "weeks": "1-15", "day": "Mon", "start": "09:00", "end": "11:50", "groupSize": 40, "instructors": 1, "location": "Classroom", "note": "One room, one instructor. Source: weekly schedule." },
+          { "type": "Lab", "weeks": "1-7", "day": "Tue", "start": "09:00", "end": "12:00", "groupSize": 10, "instructors": 1, "assistants": 0.5, "location": "Skills lab", "note": "Two groups 9:00–12:00 and two 1:00–4:00. Two lab assistants shared across the four groups. Source: weekly schedule." },
+          { "type": "Lab", "label": "Simulation", "weeks": "8", "day": "Tue", "start": "08:00", "end": "11:00", "groupSize": 8, "instructors": 2, "assistants": 1, "location": "Simulation lab", "note": "Each group does this once, in place of one clinical day; the groups rotate through it across weeks 8–13. Source: weekly schedule." },
+          { "type": "Clinical", "weeks": "8-13", "day": "Tue", "start": "06:30", "end": "14:30", "groupSize": 8, "instructors": 1, "location": "Clinical site", "setting": "Long-Term Care", "supervision": "Instructor-led", "note": "At the nursing home. Source: weekly schedule." }
+        ],
+        "questions": [ { "ask": "The simulation is shown once, in week 8. Which group goes in which week?", "why": "It spreads the simulation lab's use across weeks 8–13 instead of one week.", "answer": "" } ] },
+      { "code": "HSC 105", "title": "Health Careers Seminar", "credits": 2, "catalog": { "Class": 30 }, "confirmed": false,
+        "meetings": [
+          { "type": "Class", "label": "In person", "weeks": "1, 5, 10, 15", "day": "Wed", "start": "13:00", "end": "14:50", "groupSize": 20, "instructors": 1, "credit": null, "location": "Classroom", "note": "Hybrid: meets in person four times, in two groups of 20. Source: weekly schedule." },
+          { "type": "Class", "label": "Online, own time", "weeks": "2-4, 6-9, 11-14", "hours": 1.83, "groupSize": 20, "instructors": 1, "credit": null, "delivery": "Online — asynchronous", "location": "Online", "note": "The other eleven weeks are online; each carries the class period's length. Source: weekly schedule." }
+        ],
+        "questions": [
+          { "ask": "Which weeks are the four in-person meetings? We placed them in weeks 1, 5, 10 and 15.", "why": "It decides which weeks need two classrooms.", "answer": "" },
+          { "ask": "What workload credit does an instructor get for this seminar? None is stated.", "why": "Without it the seminar's instructors are not counted in the staffing total.", "answer": "" } ] }
+    ] }
+  ]
+}
+</script>
+
+<script>
+/* CORE-START — the arithmetic, with no page in it: tested against Rosie's importer (test/templatebuilder.test.ts). */
+var HEADERS = ["Term", "Semester", "Course code", "Course title", "Session type", "Session number", "Session title", "Delivery mode", "Location", "Week", "Day", "Start time", "End time", "Length (hours)", "Max students", "Faculty", "Faculty policy", "Support staff", "Support policy", "Preceptors", "Preceptor policy", "Rotation type", "Clinical mode", "Notes"];
+var DAY_NAMES = { Mon: "Mondays", Tue: "Tuesdays", Wed: "Wednesdays", Thu: "Thursdays", Fri: "Fridays", Sat: "Saturdays", Sun: "Sundays" };
+function r2(x) { return Math.round(x * 100) / 100; }
+/** "1-7, 9, 11-13" → [1,2,…,7,9,11,12,13]; anything unreadable is left out. */
+function parseWeeks(text) {
+  var out = [];
+  String(text == null ? "" : text).split(/[,;]/).forEach(function (part) {
+    var m = /^\s*(\d+)\s*(?:[-–]\s*(\d+))?\s*$/.exec(part);
+    if (!m) return;
+    var a = Number(m[1]), b = m[2] ? Number(m[2]) : a;
+    for (var w = Math.min(a, b); w <= Math.max(a, b); w++) if (w >= 1 && out.indexOf(w) < 0) out.push(w);
+  });
+  return out.sort(function (x, y) { return x - y; });
+}
+function minutes(t) { var m = /^(\d{1,2}):(\d{2})$/.exec(String(t || "")); return m ? Number(m[1]) * 60 + Number(m[2]) : null; }
+/** A meeting's length: its stated hours when given, else its clock window; null when neither is known. */
+function lengthOf(m) {
+  if (typeof m.hours === "number" && m.hours > 0) return m.hours;
+  var a = minutes(m.start), b = minutes(m.end);
+  return a != null && b != null && b > a ? r2((b - a) / 60) : null;
+}
+/** Work hours credited per teaching hour: the work week ÷ the full-time teaching hours; null when either is missing. */
+function programCredit(d) { return d.teachingHours > 0 && d.workWeek > 0 ? r2(d.workWeek / d.teachingHours) : null; }
+/** A meeting's own credit when it sets one (null = not known), else the program's. */
+function creditOf(m, d) { return m.credit === undefined ? programCredit(d) : m.credit; }
+function groupsOf(m, d) { return m.groupSize > 0 && d.classSize > 0 ? Math.ceil(d.classSize / m.groupSize) : null; }
+/** Hours one student gets in a course, by session type. */
+function courseHours(course) {
+  var h = { Class: 0, Lab: 0, Clinical: 0 };
+  (course.meetings || []).forEach(function (m) { var len = lengthOf(m); if (len != null && h[m.type] != null) h[m.type] = r2(h[m.type] + len * parseWeeks(m.weeks).length); });
+  return h;
+}
+/** Every session as one row in Rosie's columns: a meeting repeats once for each of its weeks, numbered in week order within a course and type. */
+function expand(d) {
+  var rows = [];
+  (d.terms || []).forEach(function (term, ti) {
+    (term.courses || []).forEach(function (course) {
+      var sessions = [];
+      (course.meetings || []).forEach(function (m, mi) { parseWeeks(m.weeks).forEach(function (week) { sessions.push({ m: m, week: week, mi: mi }); }); });
+      sessions.sort(function (a, b) { return a.week - b.week || a.mi - b.mi; });
+      var n = {};
+      sessions.forEach(function (s) {
+        var m = s.m; n[m.type] = (n[m.type] || 0) + 1;
+        var clean = function (v) { return v == null ? "" : String(v).replace(/[\t\r\n]+/g, " ").trim(); };
+        var num = function (v) { return v == null || v === "" ? "" : v; };
+        rows.push([ti + 1, clean(term.semester), clean(course.code), clean(course.title), m.type, n[m.type], clean(m.label), clean(m.delivery || "In-person"), clean(m.location), s.week, clean(m.day), clean(m.start), clean(m.end), num(lengthOf(m)), num(m.groupSize), num(m.instructors), num(creditOf(m, d)), num(m.assistants == null ? 0 : m.assistants), 1, num(m.preceptors == null ? 0 : m.preceptors), m.preceptors ? 1 : "", clean(m.setting), clean(m.supervision), clean(m.note)]);
+      });
+    });
+  });
+  return rows;
+}
+/** The file Rosie reads: tab-separated, header first. */
+function toTSV(d) { return [HEADERS].concat(expand(d)).map(function (r) { return r.join("\t"); }).join("\n"); }
+/** What still stops the template from being complete: figures Rosie needs that a meeting does not have. */
+function gapsOf(m, d) {
+  var g = [];
+  if (!parseWeeks(m.weeks).length) g.push("which weeks");
+  if (lengthOf(m) == null) g.push("how long");
+  if (!(m.groupSize > 0)) g.push("group size");
+  if (m.instructors == null || m.instructors === "") g.push("instructors");
+  if (creditOf(m, d) == null) g.push("workload credit");
+  return g;
+}
+/* CORE-END */
+
+(function () {
+  var data = JSON.parse(document.getElementById("template-data").textContent);
+  var app = document.getElementById("app");
+  var open = null, showAll = {};
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var clock = function (t) { var m = /^(\d{1,2}):(\d{2})$/.exec(t || ""); if (!m) return ""; var h = Number(m[1]); return ((h + 11) % 12 + 1) + ":" + m[2] + (h >= 12 ? " pm" : " am"); };
+  var weeksWords = function (text) { var w = parseWeeks(text); if (!w.length) return ""; var runs = [], s = w[0], p = w[0]; for (var i = 1; i <= w.length; i++) { if (w[i] !== p + 1) { runs.push(s === p ? String(s) : s + "–" + p); s = w[i]; } p = w[i]; } return (w.length === 1 ? "week " : "weeks ") + runs.join(", "); };
+  var plural = function (n, one, many) { return n + " " + (n === 1 ? one : many || one + "s"); };
+  var courses = function () { var out = []; data.terms.forEach(function (t, ti) { t.courses.forEach(function (c, ci) { out.push({ c: c, key: ti + "-" + ci }); }); }); return out; };
+
+  function meetingLine(m) {
+    var len = lengthOf(m), wk = parseWeeks(m.weeks), groups = groupsOf(m, data), gaps = gapsOf(m, data);
+    var when = [m.day ? DAY_NAMES[m.day] || m.day : null, m.start && m.end ? clock(m.start) + "–" + clock(m.end) : len != null ? len + " hours" : null, weeksWords(m.weeks)].filter(Boolean).join(" · ");
+    var name = m.type === "Clinical" ? (m.supervision === "Preceptor-led" ? "Work-based / precepted" : "Clinical") : m.type;
+    var who = [groups != null ? plural(groups, "group") + " of up to " + m.groupSize : null,
+      m.instructors != null && m.instructors !== "" ? plural(Number(m.instructors), "instructor") + (groups > 1 ? " a group" : "") : null,
+      m.assistants ? m.assistants + " assistant" + (m.assistants === 1 ? "" : "s") + (groups > 1 ? " a group" : "") : null,
+      m.preceptors ? plural(Number(m.preceptors), "preceptor") + (groups > 1 ? " a group" : "") : null,
+      m.setting || null, m.delivery && m.delivery !== "In-person" ? m.delivery : null, m.location && m.location !== "Online" ? m.location : null].filter(Boolean).join(" · ");
+    var total = len != null && wk.length ? " — " + plural(wk.length, "session") + ", " + r2(len * wk.length) + " hours a student" : "";
+    return "<p class='what'>" + esc(name) + (m.label ? " <em>(" + esc(m.label) + ")</em>" : "") + " <em>· " + esc(when || "when not known") + "</em></p>" +
+      "<p class='who'>" + esc(who) + esc(total) + "</p>" +
+      (gaps.length ? "<p class='who gap'>Still needed: " + esc(gaps.join(", ")) + "</p>" : "") +
+      (m.note ? "<p class='note'>" + esc(m.note) + "</p>" : "");
+  }
+  function field(label, key, m, attrs, wide) { var v = m[key]; return "<label" + (wide ? " class='wide'" : "") + ">" + label + "<input data-k='" + key + "' value=\"" + esc(v == null ? "" : v) + "\" " + (attrs || "") + "></label>"; }
+  function choice(label, key, m, options) { return "<label>" + label + "<select data-k='" + key + "'>" + options.map(function (o) { return "<option" + ((m[key] || options[0]) === o ? " selected" : "") + ">" + esc(o) + "</option>"; }).join("") + "</select></label>"; }
+  function editor(m, id) {
+    var credit = m.credit === undefined ? "" : m.credit == null ? "" : m.credit;
+    return "<div class='edit' data-edit='" + id + "'>" +
+      choice("What it is", "type", m, ["Class", "Lab", "Clinical"]) + field("Name (optional)", "label", m) + field("Weeks", "weeks", m, "placeholder='1-7, 9'") +
+      choice("Day", "day", m, ["", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]) + field("Starts", "start", m, "type='time'") + field("Ends", "end", m, "type='time'") +
+      field("Hours, if no clock time", "hours", m, "type='number' step='0.25' min='0'") + field("Most students in one group", "groupSize", m, "type='number' min='1'") + field("Instructors per group", "instructors", m, "type='number' step='0.05' min='0'") +
+      field("Assistants per group", "assistants", m, "type='number' step='0.05' min='0'") + field("Preceptors per group", "preceptors", m, "type='number' step='0.05' min='0'") +
+      "<label>Workload credit per hour<input data-k='credit' type='number' step='0.05' min='0' value='" + credit + "' placeholder='" + (m.credit === undefined ? (programCredit(data) == null ? "not set" : programCredit(data) + " (program)") : "not known") + "'></label>" +
+      field("Where", "location", m) + choice("How", "delivery", m, ["In-person", "Online — synchronous", "Online — asynchronous", "Hybrid", "HyFlex"]) +
+      field("Kind of site (clinical / work-based)", "setting", m) + choice("Who supervises there", "supervision", m, ["", "Instructor-led", "Preceptor-led", "Observation"]) +
+      "<label class='wide'>Note — what the source said<textarea data-k='note' rows='2'>" + esc(m.note || "") + "</textarea></label>" +
+      "<div class='row'><button class='btn small quiet' data-remove='" + id + "'>Remove this</button><button class='btn small' data-close='1'>Done</button></div></div>";
+  }
+  function render() {
+    var all = courses(), done = all.filter(function (x) { return x.c.confirmed; }).length;
+    var asks = 0, answered = 0; all.forEach(function (x) { (x.c.questions || []).forEach(function (q) { asks++; if ((q.answer || "").trim()) answered++; }); });
+    document.getElementById("progress-text").textContent = done + " of " + all.length + " courses checked" + (asks ? " · " + answered + " of " + asks + " questions answered" : "");
+    document.getElementById("progress-fill").style.width = (all.length + asks ? ((done + answered) / (all.length + asks)) * 100 : 0) + "%";
+    var credit = programCredit(data);
+    var html = "<h1>" + esc(data.program) + "</h1><p class='lede'>" + esc(data.provider) + (data.credential ? " · " + esc(data.credential) : "") + (data.prepared ? " · " + esc(data.prepared) : "") + "</p>" +
+      "<div class='facts'>" +
+      "<div class='fact'><b>Class size</b><input data-top='classSize' type='number' min='1' value='" + esc(data.classSize == null ? "" : data.classSize) + "'><small>" + esc(data.classSizeSource || "students starting together") + "</small></div>" +
+      "<div class='fact'><b>Full-time teaching load</b><input data-top='teachingHours' type='number' min='0' step='0.5' value='" + esc(data.teachingHours == null ? "" : data.teachingHours) + "'><small>hours with students in a " + esc(data.workWeek || 40) + "-hour week" + (data.loadSource ? " · " + esc(data.loadSource) : "") + "</small></div>" +
+      "<div class='fact'><b>Workload credit</b><input value='" + (credit == null ? "not set" : credit + " hours") + "' readonly><small>credited for each hour of teaching" + (credit == null ? "" : " (" + data.workWeek + " ÷ " + data.teachingHours + ")") + "</small></div>" +
+      "</div><p class='how'>Read each course. Click any line to change it. Answer the yellow questions. Tick <b>Looks right</b> when a course is how you run it.</p>";
+    data.terms.forEach(function (t, ti) {
+      html += "<h2>" + esc(t.name) + (t.semester ? " · " + esc(t.semester) : "") + (t.weeks ? " · " + t.weeks + " weeks" : "") + "</h2>";
+      t.courses.forEach(function (c, ci) {
+        var key = ti + "-" + ci, h = courseHours(c), cat = c.catalog || {};
+        html += "<section class='course" + (c.confirmed ? " done" : "") + "'><div class='head'><h3><span>" + esc(c.code) + "</span>" + esc(c.title) + "</h3><button class='check' data-confirm='" + key + "'>" + (c.confirmed ? "✓ Looks right" : "Looks right?") + "</button></div><ul class='meets'>";
+        (c.meetings || []).forEach(function (m, mi) { var id = key + "-" + mi; html += "<li class='meet " + esc(m.type) + "' data-open='" + id + "'><span class='dot'></span><div>" + meetingLine(m) + "</div></li>" + (open === id ? editor(m, id) : ""); });
+        html += "</ul>";
+        (c.questions || []).forEach(function (q, qi) { html += "<div class='ask" + ((q.answer || "").trim() ? " answered" : "") + "'><p>" + esc(q.ask) + "</p><small>" + esc(q.why || "") + "</small><input data-answer='" + key + "-" + qi + "' placeholder='Your answer' value=\"" + esc(q.answer || "") + "\"></div>"; });
+        if (showAll[key]) {
+          var rows = expand({ classSize: data.classSize, teachingHours: data.teachingHours, workWeek: data.workWeek, terms: [{ semester: t.semester, courses: [c] }] });
+          html += "<table class='all'><tr><th>Session</th><th>Week</th><th>Day</th><th>Time</th><th>Hours</th><th>Group of</th><th>Instructors</th><th>Credit</th></tr>" + rows.map(function (r) { return "<tr><td>" + esc(r[4]) + " " + r[5] + (r[6] ? " · " + esc(r[6]) : "") + "</td><td>" + r[9] + "</td><td>" + esc(r[10]) + "</td><td>" + esc(r[11] && r[12] ? r[11] + "–" + r[12] : "") + "</td><td>" + r[13] + "</td><td>" + r[14] + "</td><td>" + r[15] + "</td><td>" + (r[16] === "" ? "<span class='gap'>?</span>" : r[16]) + "</td></tr>"; }).join("") + "</table>";
+        }
+        var parts = ["Class", "Lab", "Clinical"].filter(function (k) { return h[k] || cat[k]; }).map(function (k) { return "<span>" + k.toLowerCase() + " <b>" + h[k] + "</b>" + (cat[k] != null ? " of " + cat[k] + " in the catalog" : "") + "</span>"; });
+        html += "<div class='foot'><span>Hours a student gets:</span>" + parts.join("") + (c.credits != null ? "<span>" + c.credits + " credits</span>" : "") + "<span class='spacer'></span><button class='btn small quiet' data-all='" + key + "'>" + (showAll[key] ? "Hide the sessions" : "Show every session") + "</button><button class='btn small' data-add='" + key + "'>+ Add a meeting</button></div></section>";
+      });
+    });
+    app.innerHTML = html;
+  }
+  var at = function (id) { var p = id.split("-").map(Number); return { c: data.terms[p[0]].courses[p[1]], i: p[2] }; };
+  app.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-confirm],[data-open],[data-close],[data-remove],[data-add],[data-all]"); if (!t || e.target.closest(".edit") && !t.matches("[data-close],[data-remove]")) return;
+    if (t.dataset.confirm) { var c = at(t.dataset.confirm).c; c.confirmed = !c.confirmed; }
+    else if (t.dataset.open) open = open === t.dataset.open ? null : t.dataset.open;
+    else if (t.dataset.close) open = null;
+    else if (t.dataset.remove) { var x = at(t.dataset.remove); x.c.meetings.splice(x.i, 1); open = null; }
+    else if (t.dataset.add) { var a = at(t.dataset.add).c; a.meetings = a.meetings || []; a.meetings.push({ type: "Class", weeks: "", groupSize: data.classSize || null, instructors: 1 }); open = t.dataset.add + "-" + (a.meetings.length - 1); }
+    else if (t.dataset.all) showAll[t.dataset.all] = !showAll[t.dataset.all];
+    render();
+  });
+  app.addEventListener("change", function (e) {
+    var el = e.target, v = el.value;
+    if (el.dataset.top) { data[el.dataset.top] = v === "" ? null : Number(v); render(); return; }
+    if (el.dataset.answer) { var q = at(el.dataset.answer); q.c.questions[q.i].answer = v; render(); return; }
+    var box = el.closest("[data-edit]"); if (!box || !el.dataset.k) return;
+    var x = at(box.dataset.edit), m = x.c.meetings[x.i], k = el.dataset.k, numeric = ["hours", "groupSize", "instructors", "assistants", "preceptors"].indexOf(k) >= 0;
+    if (k === "credit") { if (v === "") { if (m.credit !== undefined && m.credit !== null) delete m.credit; } else m.credit = Number(v); }
+    else if (numeric) { if (v === "") delete m[k]; else m[k] = Number(v); }
+    else if (v === "" || (k === "delivery" && v === "In-person")) delete m[k]; else m[k] = v;
+    render();
+  });
+  function download(name, text, type) {
+    try { var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); return true; } catch (err) { return false; }
+  }
+  var slug = function () { return (data.provider + " - " + data.program).replace(/[^A-Za-z0-9 \-]+/g, "").trim() || "program"; };
+  document.getElementById("for-rosie").addEventListener("click", function () {
+    var tsv = toTSV(data); download(slug() + " - for Rosie.tsv", tsv, "text/tab-separated-values");
+    document.getElementById("copy-text").value = tsv; document.getElementById("copy-box").showModal();
+  });
+  document.getElementById("save-page").addEventListener("click", function () {
+    var doc = document.documentElement.cloneNode(true);
+    doc.querySelector("#template-data").textContent = "\n" + JSON.stringify(data, null, 2).replace(/</g, "\\u003c") + "\n";
+    doc.querySelector("#app").innerHTML = ""; var box = doc.querySelector("#copy-text"); if (box) box.textContent = "";
+    download(slug() + " - review.html", "<!doctype html>\n" + doc.outerHTML, "text/html");
+  });
+  render();
+})();
+</script>
+</body>
+</html>
