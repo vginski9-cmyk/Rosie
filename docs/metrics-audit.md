@@ -1317,3 +1317,31 @@ The owner asked about Cape Fear's nursing transition track, which "merges with t
 - The ramp from completion to full productivity when assigning an offering to a goal year.
 - Clinical seats, staffing and room load beside the pipeline (the other Capacity tabs hold them; nothing joins them to a funnel yet).
 - A cross-tab of two learner fields, and significance flags on differences between slices.
+
+### Template builder: a Claude Project kit so education staff build their own templates (2026-12-10)
+
+**What the owner said:** "I need to create a project in Claude that allows people to create their own templates. You know how the data looks on the back end, so the front-end template that they can review and validate needs to be a lot cleaner." Then: session rows, policy multipliers and week numbers are wanted too, but easy to read and validate; the education staff sit in the chair (a K-12 CTE director, a community college, a university or another training provider); the results load into Rosie directly; the review copy is editable in Claude and downloadable.
+
+**The rule built.** `docs/template-builder/`, the files a Claude Project needs — nothing in Rosie's app changed.
+- `project-instructions.md`: what Claude does in the Project. Start from what the person uploads, ask only for what is missing, show a plain-words review copy early, revise until they confirm, hand over one workbook. The rules it may not break are this project's own: missing is not zero and never a guess; say where each fact came from; flag every reading on one *Please confirm* list; a session's length is its clock window; no personal information.
+- `rosie-template-format.md`: the Sessions sheet's 24 columns, what a usable answer looks like for each, how Rosie uses the figures (groups = class size ÷ max students, rounded up; the workload multiplier; weeks; site seats) and the patterns that come up (hybrid, a lab block before placements, something each student does once, an elective choice, work-based learning).
+- `review-workbook-layout.md`: one workbook, six sheets — *Start here*, *Program*, *Courses at a glance* (one plain sentence per course for class, lab and clinical; hours delivered against the catalog; an "Is this right?" column), *Week by week*, *Please confirm*, and *Sessions* (every row, readable, and the sheet Rosie imports).
+- `worked-example.md` and `sample-review-workbook.xlsx` (built by `scripts/build-template-builder-sample.mjs`): an invented program, labelled as such — no provider's data is in the kit.
+- `README.md`: how to set the Project up and how a person loads the workbook into Rosie.
+
+**"Loaded into Rosie directly", as built:** the person drops the workbook on the program's Design & sequence page; Rosie's existing importer picks the Sessions sheet (its header names the most columns), previews and imports. A Claude Project cannot write into Rosie by itself; sending the template from the chat would need a Rosie connector and an authenticated import endpoint, which is not built.
+
+**What the test found.** `test/templatebuilder.test.ts` (7) reads the sample back through `src/lib/sheetimport.ts`: all 23 data columns are recognized, only *End time* is not read, nothing is skipped. It also found that the importer reads a Clinical row held in a campus room ("Simulation lab") as a lab on campus and drops its clinical mode, so the kit writes on-campus simulation as a Lab row and says why.
+
+**What the import does not carry (the kit says so):** the program's name, type and credential, class size, full-time load and term weeks (entered by hand from the *Program* sheet); a session's end time and the times of a session's other groups (kept in the Notes); course credits and descriptions.
+
+**Not verified:** the kit has not been run in a Claude Project — the instructions and the workbook layout are tested against Rosie's importer, not against a live conversation. Whether a Project produces the workbook file as laid out depends on the Claude features switched on for the people using it.
+
+**Audit:** not rerun; no seed or app code changed. Tests: 848 in all. Types and the production build are clean.
+
+**Follow-ups, listed not done:**
+- A try-out of the Project with one real program, and corrections to the instructions from it.
+- The importer reading *End time*, the other groups' times, and a *Program* sheet (name, credential, class size, load, term weeks), so nothing is entered by hand.
+- An import that creates the program from the workbook, for a provider that is not in Rosie yet (a new provider also needs its institution and family).
+- A Rosie connector so the template goes from the chat into Rosie without a download.
+- Rosie's own export in this six-sheet layout, so an existing template can be reviewed the same way.
