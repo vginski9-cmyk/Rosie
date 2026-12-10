@@ -1372,3 +1372,24 @@ The owner asked about Cape Fear's nursing transition track, which "merges with t
 - A try-out of the Project with one real program.
 - A per-session exception without adding a line (one week's different time), and drag-to-reorder.
 - Rosie exporting an existing template as this page, so current templates can be reviewed the same way.
+
+### Template builder: every session on the page, with its own staffing and setting (2026-12-10)
+
+**What the owner said:** "This needs to have session-level data shown but easy to read and understand and edit, because some sessions have two instructors, others have four, others have one; some have two instructors and two assistants; some clinicals have out-rotations; other clinicals are in different settings on different floors. It needs to be really pretty and easy to understand though. We are not there yet."
+
+**The rule built** (`docs/template-builder/review-page.html`, replacing the plain-lines layout of the entry above).
+- **A row is a session.** Each course card has a block for class, lab and clinical; each row shows the week, the day and time, where it is, and the people with each group drawn as dots — instructors, assistants, preceptors — with the number of groups.
+- **Weeks that are exactly the same fold into one row** ("Weeks 1–6 · 6 sessions, the same"), so a session that differs sits on its own row: the sample's check-off week with two instructors and two assistants, its simulation, its clinical weeks on two floors, its out-rotation. **Every session** at the top unfolds all of them (the sample: 9 rows folded, 44 unfolded).
+- **Any one session can be changed alone.** Clicking a single week opens "Changing week 3 only"; the week leaves its run as soon as it is opened and folds back if nothing was changed. Clicking a folded row changes all its weeks. Staff counts have − and + buttons.
+- **Clinical rows carry where and who:** the kind of setting as a tag, the unit or floor, who supervises, and an **Out-rotation** tag with how many students go at a time.
+- **Data and export.** The data block still holds lines (the weeks that run the same way), with two new fields, `unit` and `out`. The export writes the unit and "Out-rotation" into the session title, the setting into the rotation type and the supervision into the clinical mode. The instructions now tell the Project to give any week that differs its own line and never to average a difference away.
+
+**What is the model's.** Folding is by exact sameness of every field but the week; an unknown workload credit is not the same as the program's. A shared person is a fraction per group (two assistants across four groups show as a half dot and "0.5").
+
+**Limit, stated on the page's reference:** Rosie reads each row as something every student does. Groups in different settings in the same week (three groups on one floor, two on another) are written as the student's own sequence — weeks 8–10 here, weeks 11–12 there — and Rosie's rotation planner places the groups; a same-week split by group is not expressible in the file.
+
+**Tested:** `test/templatebuilder.test.ts` (16): taking one week out of a run and changing it, folding identical weeks back, what counts as the same, and the sample's 44 sessions through the importer with each session's own instructors, assistants, preceptors, setting, unit and out-rotation. In a browser: unfolded to every session, changed one lab week's instructors, saw it stand alone, undid it and saw it fold back, took both downloads and reopened the saved page.
+
+**Not verified:** a live Claude Project producing the page. **Audit:** not rerun; no seed or app code changed. Tests: 857 in all. Types and the production build are clean.
+
+**Follow-ups, listed not done:** the Rosie-side import that creates the program from the page's file (agreed, not started); a try-out with a real program; a same-week split of groups across settings, which needs Rosie's row model to carry it; choosing several rows and changing them together.

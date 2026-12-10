@@ -44,6 +44,8 @@ You write this; the page turns it into the cards the person sees and into the ro
 | `location` | The room or kind of place: Classroom, Skills lab, Simulation lab, Clinical site, Online, or the provider's own room name | not known |
 | `delivery` | In-person (the default), Online — synchronous, Online — asynchronous, Hybrid, HyFlex | in person |
 | `setting`, `supervision` | For Clinical lines: the kind of site, and Instructor-led / Preceptor-led / Observation | not Clinical |
+| `unit` | For Clinical lines: the unit or floor ("4 West", "Rehab unit, 3rd floor") | not known |
+| `out` | `true` for an out-rotation: students leave their group for this session. Its `groupSize` is how many go at a time | it is not one |
 | `note` | One or two sentences: what the source said, any reading, the source | never |
 | `confirmed`, `answer` | The person's ticks and answers. Start them false and empty; keep whatever a saved page holds | — |
 
@@ -117,7 +119,12 @@ and read the "Show every session" table.
 - **Groups at different times.** Still one line. Put the other groups' times in the note ("four groups 12:00–1:50,
   four 2:00–3:50").
 - **A block before placements.** A Lab line for the first weeks, a Clinical line for the weeks after.
-- **Some weeks differ.** Give them their own line: weeks "1-12" as usual, week "13" with the extra instructor.
+- **Some weeks differ.** Give them their own line: weeks "1-12" as usual, week "13" with the extra instructor. The
+  page shows that week on its own row.
+- **Clinical in several settings.** One line per stretch of weeks in a setting or on a unit: weeks 8–10 Med-Surg
+  on 4 West, weeks 11–12 on the rehab floor.
+- **Out-rotation.** Its own line with `"out": true`: the week, the setting, how many students go at a time, and who
+  is with them. If each student goes once on a different week, put it in one week and say so in the note.
 - **Each student once.** One line in one week. The note says how the groups rotate and across which weeks.
 - **A choice between courses** (an elective, a pathway). One course whose group size makes one group per choice,
   with the choices named in the title and note.

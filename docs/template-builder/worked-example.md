@@ -31,21 +31,28 @@ With `"classSize": 40, "teachingHours": 16, "workWeek": 40` at the top.
 
 ## 3. What the person sees
 
-> **HSC 101 Foundations of Patient Care**
-> - **Class** · Mondays · 9:00 am–11:50 am · weeks 1–15 — 1 group of up to 40 · 1 instructor — 15 sessions, 42.45 hours a student
-> - **Lab** · Tuesdays · 9:00 am–12:00 pm · weeks 1–7 — 4 groups of up to 10 · 1 instructor a group · 0.5 assistants a group
-> - **Lab (Simulation)** · Tuesdays · 8:00 am–11:00 am · week 8 — 5 groups of up to 8 · 2 instructors a group
-> - **Clinical** · Tuesdays · 6:30 am–2:30 pm · weeks 8–13 — 5 groups of up to 8 · 1 instructor a group · Long-Term Care
->
-> two yellow questions, the hours a student gets, and a **Looks right?** button.
+A card for HSC 101 with three blocks, each row a session or a run of weeks that are the same:
+
+| | When | Where | Who is with each group |
+|---|---|---|---|
+| **Class** · Weeks 1–15 | Monday 9:00–11:50 | Classroom | ● 1 instructor · one group of up to 40 |
+| **Lab** · Weeks 1–7 | Tuesday 9:00–12:00 | Skills lab | ● 1 instructor · ◐ 0.5 assistants · 4 groups of up to 10 |
+| **Lab** · Week 8 | Tuesday 8:00–11:00 | Simulation · Simulation lab | ●● 2 instructors · ● 1 assistant · 5 groups of up to 8 |
+| **Clinical** · Weeks 8–13 | Tuesday 6:30–2:30 | Long-Term Care | ● 1 instructor · 5 groups of up to 8 |
+
+then the two yellow questions and a **Looks right?** button. **Every session** at the top unfolds each run into its
+weeks; clicking week 7 of the lab and adding an instructor puts week 7 on its own row.
 
 ## What to notice
 
-- Four lines describe 29 sessions. The person reads four lines; Rosie gets 29 rows.
+- Four lines describe 29 sessions, and every one of them can be opened and changed on its own.
+- A week that differs gets its own line. Had the message said "two instructors on check-off day in week 7", the lab
+  would be two lines: weeks "1-6" with one instructor and week "7" with two.
 - The lab's four groups are **one line with a group size of 10**. The page works out four groups from 40 students.
-- Two lab assistants across four groups is **0.5 a group**, so the total comes out at two people.
+- Two lab assistants across four groups is **0.5 with each group**, so the total comes out at two people.
 - The simulation is **a Lab line**, because it is on campus, in one week, because each student does it once.
 - Two things were read into the message and both became questions: the simulation's weeks and the class's weeks.
-  "Nursing home" became the setting *Long-Term Care* without a question, because that is what the words mean.
+  "Nursing home" became the setting *Long-Term Care* without a question, because that is what the words mean. The
+  message names no unit or floor, so `unit` is left out.
 - Nothing was rounded to the catalog's hours. The class is 2.83 hours because that is 9:00 to 11:50.
 - No workload credit is written on any line: the program's 40 ÷ 16 = 2.5 applies to all of them.

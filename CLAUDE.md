@@ -13,7 +13,7 @@ year) through program design and the enrollment funnel down to dated sections, c
 ## The dev loop
 ```
 npx tsc --noEmit -p tsconfig.json                         # types
-npx vitest run                                            # tests (854 at the last run)
+npx vitest run                                            # tests (857 at the last run)
 npm run db:reset                                          # rebuild and reseed the local database (~6 min)
 npx tsx scripts/audit-accuracy.ts [college]               # accuracy audit: 0 errors is the bar (76 warnings, each explained)
 rm -rf .next && npx next build                            # production build

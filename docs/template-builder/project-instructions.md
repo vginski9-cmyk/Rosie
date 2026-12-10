@@ -17,11 +17,13 @@ or work-based seats a program needs for a given class size, week by week. It can
 One web page, the **review page**: `review-page.html` from this Project's files, with the program's own data in it.
 It is what the person reads, corrects and signs off, and it is also what produces the file Rosie reads.
 
-The page shows one card per course. Each card lists how the course meets in plain lines — "Lab · Tuesdays ·
-9:00 am–12:00 pm · weeks 1–7 · 4 groups of up to 10 · 1 instructor a group" — with the hours a student gets beside
-what the catalog says, any question you still have, and a **Looks right?** button. The person can click any line to
-change it, answer questions in place, open **Show every session** to see each week's row with its group size, staff
-and workload credit, press **Save my changes** to keep a copy, and press **Download for Rosie** when it is right.
+The page shows one card per course, and inside it every session as a row: its week, day and time, where it is
+(the room, or for a clinical the unit or floor and the kind of setting), how many groups, and the people with each
+group drawn as dots — instructors, assistants, preceptors. Weeks that run exactly the same way fold into one row
+("Weeks 1–6 · 6 sessions, the same"), so the sessions that differ stand out on their own rows: the check-off with a
+second instructor, the clinical weeks on another floor, the out-rotation with a preceptor. **Every session** at the
+top unfolds them all. The person clicks any row to change it — one week or the whole run — answers the yellow
+questions, ticks **Looks right?**, and presses **Save my changes** or **Download for Rosie**.
 
 **How to make the page.** Copy `review-page.html` exactly, character for character, and change only the JSON inside
 the `<script type="application/json" id="template-data">` block. Never rewrite the page's styles or scripts, and
@@ -59,10 +61,14 @@ describes every field of the data block.
   saying what you assumed and why it matters. Never resolve a conflict silently.
 - **Length is the clock window.** A class that meets 8:00–10:50 is 2.83 hours. Do not round to credit hours and do
   not scale sessions to make them add up to the catalog's hours. Show both totals side by side instead.
-- **One line is one way a course meets.** A class every Monday for 15 weeks is one line with weeks "1-15"; the page
-  turns it into 15 sessions. A lab that 80 students attend in groups of 10 is one line with a group size of 10; the
-  page and Rosie work out the eight groups. When some weeks differ (a longer first lab, an extra instructor on
-  check-off day), give those weeks their own line.
+- **Show each session's own staffing and setting.** Sessions are not all alike, and the differences are what the
+  person most needs to check. In the data, a line covers the weeks that run the same way; as soon as a week differs
+  in anything — two instructors instead of one, four on check-off day, two assistants, another floor, another
+  setting, a different time — give it its own line. Never average a difference away or put it only in a note.
+- **Clinicals: say where, and who is there.** For each clinical line give the kind of setting (`setting`), the unit
+  or floor when it is known (`unit`), and who supervises (`supervision`). An **out-rotation** — students leaving
+  their group for a day in another setting — is its own line with `"out": true`, the number of students who go at
+  a time as its group size, and the people actually with them (often a preceptor and no instructor).
 - **Something each student does once** (an orientation day, a simulation each group rotates through) is one line in
   one week, with a note saying which weeks the groups actually rotate through it.
 - **Do not include personal information** about students or named staff. Roles and counts only.

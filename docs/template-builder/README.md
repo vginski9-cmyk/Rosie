@@ -2,7 +2,8 @@
 
 Education staff — a K-12 CTE director, a community college coordinator, a university chair, another training
 provider — describe their program to Claude and get back a **review page**: one clean web page with a card per
-course, each showing how the course meets in plain lines. They change anything by clicking it, answer the few open
+course and every session on it as a row — when, where, and who is with each group. Weeks that run the same way fold
+into one row so the sessions that differ stand out. They change any session by clicking it, answer the few open
 questions, tick each course, and press **Download for Rosie**.
 
 ## Set up the Project (once)
@@ -19,8 +20,8 @@ questions, tick each course, and press **Download for Rosie**.
 
 1. Opens a chat in the Project, says what program it is and uploads what they have.
 2. Answers Claude's questions, a few at a time.
-3. Reads the review page: clicks a line to change it, answers the yellow questions, ticks **Looks right?** on each
-   course. **Show every session** opens the week-by-week rows for anyone who wants them.
+3. Reads the review page: clicks a row to change it (one week, or a run of weeks that are the same), answers the
+   yellow questions, ticks **Looks right?** on each course. **Every session** at the top unfolds every week.
 4. Presses **Save my changes** to keep a copy of the page, and **Download for Rosie** when it is right.
 5. In Rosie: creates or opens the program, and on **Design & sequence** drops the downloaded file on "Already have
    this in a spreadsheet? Drop it here." (or pastes the copied text). Rosie previews it and imports it.

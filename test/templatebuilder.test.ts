@@ -12,7 +12,8 @@ const html = readFileSync(`${DIR}/review-page.html`, "utf8");
 const core = html.slice(html.indexOf("/* CORE-START"), html.indexOf("/* CORE-END */"));
 type Meeting = Record<string, unknown>;
 type Data = { classSize: number | null; teachingHours: number | null; workWeek: number | null; terms: { semester: string; courses: { code: string; title: string; meetings: Meeting[]; questions?: { ask: string }[] }[] }[] };
-const page = new Function(`${core}; return { HEADERS, parseWeeks, lengthOf, programCredit, creditOf, groupsOf, courseHours, expand, toTSV, gapsOf };`)() as {
+const page = new Function(`${core}; return { HEADERS, parseWeeks, lengthOf, programCredit, creditOf, groupsOf, courseHours, expand, toTSV, gapsOf, splitWeek, tidy, sameButWeeks };`)() as {
+  splitWeek: (c: { meetings: Meeting[] }, m: Meeting, week: number) => Meeting; tidy: <T extends { meetings: Meeting[] }>(c: T) => T; sameButWeeks: (a: Meeting, b: Meeting) => boolean;
   HEADERS: string[]; parseWeeks: (t: unknown) => number[]; lengthOf: (m: Meeting) => number | null; programCredit: (d: Partial<Data>) => number | null; creditOf: (m: Meeting, d: Partial<Data>) => number | null;
   groupsOf: (m: Meeting, d: Partial<Data>) => number | null; courseHours: (c: { meetings: Meeting[] }) => Record<string, number>; expand: (d: Data) => unknown[][]; toTSV: (d: Data) => string; gapsOf: (m: Meeting, d: Partial<Data>) => string[];
 };
@@ -57,15 +58,22 @@ describe("the page's file, read by Rosie's importer", () => {
     const listed = [...format.slice(format.indexOf("## The rows Rosie reads")).matchAll(/^\| ([A-Z][^|]*?) \| /gm)].map((m) => m[1]).filter((h) => h !== "Column");
     expect(listed).toEqual(page.HEADERS);
   });
-  it("turns the sample's six lines into 44 sessions with nothing skipped and nothing flagged", () => {
+  it("turns the sample's nine lines into 44 sessions with nothing skipped and nothing flagged", () => {
     const r = imported(sample);
-    expect(sample.terms[0].courses.map((c) => c.meetings.length)).toEqual([4, 2]);
+    expect(sample.terms[0].courses.map((c) => c.meetings.length)).toEqual([7, 2]);
     expect([r.sessions.length, r.skipped, r.issues]).toEqual([44, 0, []]);
     const of = (code: string, kind: string) => r.sessions.filter((s) => s.courseCode === code && s.kind === kind);
     expect([of("HSC 101", "CLASS").length, of("HSC 101", "LAB").length, of("HSC 101", "CLINICAL").length, of("HSC 105", "CLASS").length]).toEqual([15, 8, 6, 15]);
     expect(of("HSC 101", "CLASS")[0]).toMatchObject({ termNumber: 1, semester: "Fall", courseTitle: "Foundations of Patient Care", week: 1, dayOfWeek: "Mon", startTime: "09:00", lengthHours: 2.83, maxStudents: 40, facultyNeeded: 1, facultyContactPolicy: 2.5, deliveryMode: "In-person" });
-    expect(of("HSC 101", "LAB").map((s) => [s.week, s.title, s.maxStudents, s.facultyNeeded, s.supportStaffNeeded])).toEqual([...[1, 2, 3, 4, 5, 6, 7].map((w) => [w, null, 10, 1, 0.5]), [8, "Simulation", 8, 2, 1]]);
-    expect(of("HSC 101", "CLINICAL").map((s) => [s.week, s.rotationType, s.clinicalMode, s.maxStudents, s.lengthHours, s.location])).toEqual([8, 9, 10, 11, 12, 13].map((w) => [w, "Long-Term Care", "Instructor-led", 8, 8, "Clinical site"]));
+    // Staffing differs by session: six ordinary lab weeks, a check-off with two instructors and two assistants, a simulation with two and one.
+    expect(of("HSC 101", "LAB").map((s) => [s.week, s.title, s.maxStudents, s.facultyNeeded, s.supportStaffNeeded])).toEqual([...[1, 2, 3, 4, 5, 6].map((w) => [w, null, 10, 1, 0.5]), [7, "Skills check-off", 10, 2, 2], [8, "Simulation", 8, 2, 1]]);
+    // Clinical days in different settings and on different floors, then an out-rotation with a preceptor and no instructor.
+    expect(of("HSC 101", "CLINICAL").map((s) => [s.week, s.title, s.rotationType, s.clinicalMode, s.maxStudents, s.facultyNeeded, s.preceptorsNeeded, s.lengthHours])).toEqual([
+      ...[8, 9, 10].map((w) => [w, "Skilled nursing, 2nd floor", "Long-Term Care", "Instructor-led", 8, 1, 0, 8]),
+      ...[11, 12].map((w) => [w, "Rehab unit, 3rd floor", "Rehabilitation", "Instructor-led", 8, 1, 0, 8]),
+      [13, "Out-rotation · Outpatient clinic", "Ambulatory / Clinic", "Preceptor-led", 2, 0, 1, 6],
+    ]);
+    expect(of("HSC 101", "CLINICAL").map((s) => s.number)).toEqual([1, 2, 3, 4, 5, 6]);
     // Hybrid: four meetings on their day, eleven online weeks with no day or time; a credit that is not known stays empty, never zero.
     const sem = of("HSC 105", "CLASS");
     expect(sem.map((s) => s.week)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
@@ -80,7 +88,7 @@ describe("the page's file, read by Rosie's importer", () => {
       const sum = (kind: string) => Math.round(r.sessions.filter((s) => s.courseCode === c.code && s.kind === kind).reduce((n, s) => n + (s.lengthHours ?? 0), 0) * 100) / 100;
       expect(page.courseHours(c)).toEqual({ Class: sum("CLASS"), Lab: sum("LAB"), Clinical: sum("CLINICAL") });
     }
-    expect(page.courseHours(sample.terms[0].courses[0])).toEqual({ Class: 42.45, Lab: 24, Clinical: 48 });
+    expect(page.courseHours(sample.terms[0].courses[0])).toEqual({ Class: 42.45, Lab: 24, Clinical: 46 });
   });
   it("a figure nobody gave is an empty cell, and a note with tabs or line breaks cannot break the file", () => {
     const d: Data = { classSize: null, teachingHours: null, workWeek: 40, terms: [{ semester: "Spring", courses: [{ code: "WLD 110", title: "Cutting\tProcesses", meetings: [{ type: "Lab", weeks: "1-2", day: "Thu", note: "Shop.\nSource: syllabus." }] }] }] };
@@ -93,10 +101,37 @@ describe("the page's file, read by Rosie's importer", () => {
   });
 });
 
+describe("changing one session without touching the others", () => {
+  const lab = (): { meetings: Meeting[] } => ({ meetings: [{ type: "Lab", weeks: "1-7", day: "Tue", start: "09:00", end: "12:00", groupSize: 10, instructors: 1 }] });
+  it("takes one week out of a run so it can differ, and leaves the rest as they were", () => {
+    const c = lab(); const one = page.splitWeek(c, c.meetings[0], 3); one.instructors = 4; one.assistants = 2;
+    expect(c.meetings.map((m) => [m.weeks, m.instructors, m.assistants ?? 0])).toEqual([["1-2, 4-7", 1, 0], ["3", 4, 2]]);
+    const rows = page.expand({ classSize: 40, teachingHours: 16, workWeek: 40, terms: [{ semester: "Fall", courses: [{ code: "X", title: "X", meetings: c.meetings }] }] });
+    expect(rows.map((r) => [r[9], r[5], r[15], r[17]])).toEqual([[1, 1, 1, 0], [2, 2, 1, 0], [3, 3, 4, 2], [4, 4, 1, 0], [5, 5, 1, 0], [6, 6, 1, 0], [7, 7, 1, 0]]);
+    // A line with a single week is already on its own.
+    expect(page.splitWeek(c, one, 3)).toBe(one);
+  });
+  it("folds weeks that are the same back together, so only real differences stay separate", () => {
+    const c = lab(); const one = page.splitWeek(c, c.meetings[0], 3);
+    expect(page.tidy(c).meetings.map((m) => m.weeks)).toEqual(["1-7"]); // split but never changed
+    const again = page.splitWeek(c, c.meetings[0], 7); again.label = "Check-off";
+    expect(page.tidy(c).meetings.map((m) => [m.weeks, m.label ?? null])).toEqual([["1-6", null], ["7", "Check-off"]]);
+    void one;
+  });
+  it("knows what counts as the same: an empty value is a missing one, but an unknown workload credit is not the program's", () => {
+    const base = { type: "Class", weeks: "1", groupSize: 20, instructors: 1 };
+    expect(page.sameButWeeks(base, { ...base, weeks: "2", label: "", assistants: 0, delivery: "In-person" })).toBe(true);
+    expect(page.sameButWeeks(base, { ...base, credit: null })).toBe(false);
+    expect(page.sameButWeeks(base, { ...base, instructors: 2 })).toBe(false);
+    expect(page.sameButWeeks({ ...base, type: "Clinical", unit: "4 West" }, { ...base, type: "Clinical", unit: "ICU" })).toBe(false);
+    expect(page.sameButWeeks({ ...base, out: true }, base)).toBe(false);
+  });
+});
+
 describe("the kit", () => {
   it("the instructions carry the rules the kit depends on", () => {
     const text = readFileSync(`${DIR}/project-instructions.md`, "utf8");
-    for (const rule of ["Missing is not zero", "Length is the clock window", "One line is one way a course meets", "Do not include personal information", "change only the JSON", "Download for Rosie", "Design & sequence"]) expect(text).toContain(rule);
+    for (const rule of ["Missing is not zero", "Length is the clock window", "Show each session's own staffing", "Do not include personal information", "change only the JSON", "Download for Rosie", "Design & sequence"]) expect(text).toContain(rule);
   });
   it("the page is one self-contained file with one data block, and its sample is marked as invented", () => {
     expect(html.match(/id="template-data"/g)).toHaveLength(1);
