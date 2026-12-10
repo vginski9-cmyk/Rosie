@@ -1393,3 +1393,24 @@ The owner asked about Cape Fear's nursing transition track, which "merges with t
 **Not verified:** a live Claude Project producing the page. **Audit:** not rerun; no seed or app code changed. Tests: 857 in all. Types and the production build are clean.
 
 **Follow-ups, listed not done:** the Rosie-side import that creates the program from the page's file (agreed, not started); a try-out with a real program; a same-week split of groups across settings, which needs Rosie's row model to carry it; choosing several rows and changing them together.
+
+### Template builder: session titles, a calendar, and the workload policy logged on its own (2026-12-10)
+
+**What the owner said:** "We need session titles, calendars, etc. The workload policy needs to be logged separately. It needs to be intuitive, and really good and snappy."
+
+**The rule built** (`docs/template-builder/review-page.html`). The page now has three tabs.
+- **Sessions.** Rows are tighter (one line of height each): week and date, day and time, the session's **title** as a box typed into directly, the place and tags beneath it, and the people with each group as dots with a legend. A week with a title is its own row; untitled weeks that run the same fold into one row with a **show each week** button on that row (the global switch is gone). Notes moved into the row's editor. A course card collapses from its header, which carries the session count and hours against the catalog.
+- **Calendar.** Each term as a grid of weeks by weekdays (plus "no set day" for online work), every session a tile in its type's color with its course, title and time. Clicking a tile opens that session on the Sessions tab. Each term has a "Week 1 starts" date; with it every row and calendar week shows its date.
+- **Workload policy.** One card per kind of person the policy covers — who, what they count as (instructor, assistant, preceptor), which sessions the line applies to (all, class, lab, clinical), teaching hours and work week or a stated credit, the most hours in a week, and what the policy says with its source — showing what each works out to. It has its own download. Sessions no longer carry the load: each takes its credit from the matching policy line, and a session holds a credit only as a stated exception.
+
+**Data.** Three additions to the page's data block: `titles` on a line (by week), `starts` on a term, and the `workload` list replacing the single `teachingHours` / `workWeek` (an older saved page is carried across on opening). The sessions file gains nothing new in columns: titles go in *Session title*, and the instructor, support and preceptor policy columns are filled from the policy list.
+
+**What is the model's.** A week's date is the Monday-week containing the term's start plus the week and weekday; holidays and breaks are not applied (Rosie dates sessions from the college calendar when the template is offered). A policy line written for one kind of session wins over a line for all. Titles never keep weeks apart on their own: two lines that differ only in titles are one line. A session with no instructor present needs no instructor credit.
+
+**What Rosie does with it.** The sessions file imports as before. The workload policy download is a record: Rosie's importer does not read it, and its lines are entered on Rosie's workload settings by hand. Dates are on the page only.
+
+**Tested:** `test/templatebuilder.test.ts` (19): policy lines and their precedence, the policy file, carrying an old page's load across, session titles in the export and through split and fold, dates including a term that opens midweek, and the sample's 44 sessions through the importer with titles and policy credits on the rows. In a browser: unfolded a run, typed a title, changed one week's instructors, opened the calendar and jumped from a tile to its session, opened the policy tab, took both downloads and reopened the saved page.
+
+**Not verified:** a live Claude Project producing the page. **Audit:** not rerun; no seed or app code changed. Tests: 860 in all. Types and the production build are clean.
+
+**Follow-ups, listed not done:** the Rosie-side import that creates the program and reads the policy lines (agreed, not started); holidays on the calendar; changing several sessions at once; dragging a session to another day on the calendar.

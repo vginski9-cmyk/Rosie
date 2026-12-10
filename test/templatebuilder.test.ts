@@ -11,10 +11,12 @@ const DIR = "docs/template-builder";
 const html = readFileSync(`${DIR}/review-page.html`, "utf8");
 const core = html.slice(html.indexOf("/* CORE-START"), html.indexOf("/* CORE-END */"));
 type Meeting = Record<string, unknown>;
-type Data = { classSize: number | null; teachingHours: number | null; workWeek: number | null; terms: { semester: string; courses: { code: string; title: string; meetings: Meeting[]; questions?: { ask: string }[] }[] }[] };
-const page = new Function(`${core}; return { HEADERS, parseWeeks, lengthOf, programCredit, creditOf, groupsOf, courseHours, expand, toTSV, gapsOf, splitWeek, tidy, sameButWeeks };`)() as {
+type Policy = { who?: string; role: string; appliesTo?: string; teachingHours?: number; workWeek?: number; credit?: number; maxHours?: number; source?: string };
+type Data = { classSize: number | null; workload?: Policy[]; teachingHours?: number | null; workWeek?: number | null; terms: { semester: string; starts?: string; courses: { code: string; title: string; meetings: Meeting[]; questions?: { ask: string }[] }[] }[] };
+const page = new Function(`${core}; return { HEADERS, parseWeeks, lengthOf, policyCredit, policyFor, creditOf, groupsOf, courseHours, expand, toTSV, gapsOf, splitWeek, tidy, sameButWeeks, titleOf, dateOf, policyTSV, upgrade };`)() as {
+  policyCredit: (p: Policy | null) => number | null; policyFor: (d: Partial<Data>, role: string, type: string) => Policy | null; titleOf: (m: Meeting, week: number) => string; dateOf: (t: { starts?: string }, week: number, day: unknown) => string | null; policyTSV: (d: Partial<Data>) => string; upgrade: (d: Record<string, unknown>) => Data;
   splitWeek: (c: { meetings: Meeting[] }, m: Meeting, week: number) => Meeting; tidy: <T extends { meetings: Meeting[] }>(c: T) => T; sameButWeeks: (a: Meeting, b: Meeting) => boolean;
-  HEADERS: string[]; parseWeeks: (t: unknown) => number[]; lengthOf: (m: Meeting) => number | null; programCredit: (d: Partial<Data>) => number | null; creditOf: (m: Meeting, d: Partial<Data>) => number | null;
+  HEADERS: string[]; parseWeeks: (t: unknown) => number[]; lengthOf: (m: Meeting) => number | null; creditOf: (m: Meeting, d: Partial<Data>) => number | null;
   groupsOf: (m: Meeting, d: Partial<Data>) => number | null; courseHours: (c: { meetings: Meeting[] }) => Record<string, number>; expand: (d: Data) => unknown[][]; toTSV: (d: Data) => string; gapsOf: (m: Meeting, d: Partial<Data>) => string[];
 };
 const sample = JSON.parse(/<script type="application\/json" id="template-data">([\s\S]*?)<\/script>/.exec(html)![1]) as Data;
@@ -29,19 +31,43 @@ describe("the review page's arithmetic", () => {
     expect([page.lengthOf({ start: "09:00", end: "11:50" }), page.lengthOf({ start: "06:30", end: "14:30" }), page.lengthOf({ hours: 1.83 }), page.lengthOf({ hours: 8, start: "07:00", end: "15:30" })]).toEqual([2.83, 8, 1.83, 8]);
     expect([page.lengthOf({}), page.lengthOf({ start: "09:00" }), page.lengthOf({ start: "12:00", end: "09:00" })]).toEqual([null, null, null]);
   });
-  it("workload credit is the work week ÷ the teaching hours; a line can set its own or say it is not known", () => {
-    const d = { teachingHours: 16, workWeek: 40 };
-    expect([page.programCredit(d), page.programCredit({ teachingHours: 12, workWeek: 40 }), page.programCredit({ workWeek: 40 }), page.programCredit({ teachingHours: null, workWeek: 40 })]).toEqual([2.5, 3.33, null, null]);
-    expect([page.creditOf({}, d), page.creditOf({ credit: 1 }, d), page.creditOf({ credit: null }, d)]).toEqual([2.5, 1, null]);
+  it("the workload policy is its own list: each line credits its work week ÷ its teaching hours, or a stated figure", () => {
+    expect([page.policyCredit({ role: "instructor", teachingHours: 16, workWeek: 40 }), page.policyCredit({ role: "instructor", teachingHours: 12, workWeek: 40 }), page.policyCredit({ role: "assistant", credit: 1 }), page.policyCredit({ role: "instructor", workWeek: 40 }), page.policyCredit(null)]).toEqual([2.5, 3.33, 1, null, null]);
+    // A line written for one kind of session wins over the line for all of them; a role with no line has no credit.
+    const d = { workload: [{ role: "instructor", appliesTo: "All", teachingHours: 16, workWeek: 40 }, { role: "instructor", appliesTo: "Clinical", credit: 1.5 }, { role: "assistant", credit: 1 }] };
+    expect([page.creditOf({ type: "Class" }, d), page.creditOf({ type: "Clinical" }, d), page.creditOf({ type: "Lab", credit: 2 }, d), page.creditOf({ type: "Lab", credit: null }, d), page.creditOf({ type: "Class" }, { workload: [] })]).toEqual([2.5, 1.5, 2, null, null]);
+    expect([page.policyFor(d, "assistant", "Lab")!.credit, page.policyFor(d, "preceptor", "Clinical")]).toEqual([1, null]);
+    // The policy downloads as its own record, with what each line works out to.
+    expect(page.policyTSV({ workload: [{ who: "Full-time instructor", role: "instructor", appliesTo: "All", teachingHours: 16, workWeek: 40, maxHours: 20, source: "Faculty handbook,\n2026" }, { who: "Lab assistant", role: "assistant", credit: 1 }] }).split("\n").map((r) => r.split("\t"))).toEqual([
+      ["Who", "Counts as", "Applies to", "Teaching hours a week", "Work week (hours)", "Work hours credited per teaching hour", "Most teaching hours a week", "Source"],
+      ["Full-time instructor", "Instructor", "All", "16", "40", "2.5", "20", "Faculty handbook, 2026"],
+      ["Lab assistant", "Support staff", "All", "", "", "1", "", ""],
+    ]);
+    // A page saved before the policy had its own section carries its single load across.
+    expect(page.upgrade({ classSize: 40, teachingHours: 16, workWeek: 40, loadSource: "handbook", terms: [] })).toEqual({ classSize: 40, workload: [{ who: "Full-time instructor", role: "instructor", appliesTo: "All", teachingHours: 16, workWeek: 40, source: "handbook" }], terms: [] });
+  });
+  it("a session's title is its own, then the line's name, then a clinical's unit — and an out-rotation says so", () => {
+    const lab = { type: "Lab", weeks: "1-3", titles: { "2": "Moving and positioning" } };
+    expect([page.titleOf(lab, 1), page.titleOf(lab, 2), page.titleOf({ ...lab, label: "Skills" }, 2)]).toEqual(["", "Moving and positioning", "Moving and positioning · Skills"]);
+    expect(page.titleOf({ type: "Clinical", out: true, unit: "Outpatient clinic", titles: { "13": "Clinic day" } }, 13)).toBe("Out-rotation · Clinic day · Outpatient clinic");
+  });
+  it("puts a date on a session when the term says when week 1 starts", () => {
+    const term = { starts: "2027-08-23" }; // a Monday
+    expect([page.dateOf(term, 1, "Mon"), page.dateOf(term, 1, "Tue"), page.dateOf(term, 2, "Mon"), page.dateOf(term, 15, "Fri")]).toEqual(["2027-08-23", "2027-08-24", "2027-08-30", "2027-12-03"]);
+    // A term that opens midweek: week 1 is the week that day falls in.
+    expect([page.dateOf({ starts: "2026-08-19" }, 1, "Wed"), page.dateOf({ starts: "2026-08-19" }, 1, "Mon"), page.dateOf({ starts: "2026-08-19" }, 2, "Mon")]).toEqual(["2026-08-19", "2026-08-17", "2026-08-24"]);
+    expect([page.dateOf({}, 1, "Mon"), page.dateOf(term, 1, null), page.dateOf(term, 1, "")]).toEqual([null, null, null]);
   });
   it("groups are the class size ÷ the most one group holds, rounded up", () => {
     expect([page.groupsOf({ groupSize: 10 }, { classSize: 40 }), page.groupsOf({ groupSize: 8 }, { classSize: 40 }), page.groupsOf({ groupSize: 7 }, { classSize: 80 }), page.groupsOf({}, { classSize: 40 }), page.groupsOf({ groupSize: 10 }, { classSize: null })]).toEqual([4, 5, 12, null, null]);
   });
   it("says what a line still needs instead of filling it in", () => {
-    const d = { classSize: 40, teachingHours: 16, workWeek: 40 };
+    const d = { classSize: 40, workload: [{ who: "Full-time instructor", role: "instructor", appliesTo: "All", teachingHours: 16, workWeek: 40 }] };
     expect(page.gapsOf({ type: "Class", weeks: "1-15", start: "09:00", end: "11:50", groupSize: 40, instructors: 1 }, d)).toEqual([]);
     expect(page.gapsOf({ type: "Lab" }, { classSize: 40 })).toEqual(["which weeks", "how long", "group size", "instructors", "workload credit"]);
     expect(page.gapsOf({ type: "Class", weeks: "1-4", hours: 2, groupSize: 20, instructors: 1, credit: null }, d)).toEqual(["workload credit"]);
+    // A session with no instructor present (a precepted out-rotation) needs no instructor credit.
+    expect(page.gapsOf({ type: "Clinical", weeks: "13", hours: 6, groupSize: 2, instructors: 0, preceptors: 1 }, { classSize: 40, workload: [] })).toEqual([]);
   });
 });
 
@@ -66,7 +92,12 @@ describe("the page's file, read by Rosie's importer", () => {
     expect([of("HSC 101", "CLASS").length, of("HSC 101", "LAB").length, of("HSC 101", "CLINICAL").length, of("HSC 105", "CLASS").length]).toEqual([15, 8, 6, 15]);
     expect(of("HSC 101", "CLASS")[0]).toMatchObject({ termNumber: 1, semester: "Fall", courseTitle: "Foundations of Patient Care", week: 1, dayOfWeek: "Mon", startTime: "09:00", lengthHours: 2.83, maxStudents: 40, facultyNeeded: 1, facultyContactPolicy: 2.5, deliveryMode: "In-person" });
     // Staffing differs by session: six ordinary lab weeks, a check-off with two instructors and two assistants, a simulation with two and one.
-    expect(of("HSC 101", "LAB").map((s) => [s.week, s.title, s.maxStudents, s.facultyNeeded, s.supportStaffNeeded])).toEqual([...[1, 2, 3, 4, 5, 6].map((w) => [w, null, 10, 1, 0.5]), [7, "Skills check-off", 10, 2, 2], [8, "Simulation", 8, 2, 1]]);
+    expect(of("HSC 101", "LAB").map((s) => [s.week, s.title, s.maxStudents, s.facultyNeeded, s.supportStaffNeeded])).toEqual([[1, "Hand hygiene and vital signs", 10, 1, 0.5], [2, "Moving and positioning", 10, 1, 0.5], ...[3, 4, 5, 6].map((w) => [w, null, 10, 1, 0.5]), [7, "Skills check-off", 10, 2, 2], [8, "Simulation", 8, 2, 1]]);
+    // Session titles ride on the weeks they belong to.
+    expect(of("HSC 101", "CLASS").filter((s) => s.title).map((s) => [s.week, s.title])).toEqual([[1, "Orientation and the care team"], [2, "Infection control"], [15, "Final exam"]]);
+    // The policy's lines reach the rows: instructors 2.5, assistants 1, the out-rotation's preceptor 1.
+    expect([...new Set(of("HSC 101", "LAB").map((s) => `${s.facultyContactPolicy}/${s.supportContactPolicy}`))]).toEqual(["2.5/1"]);
+    expect(of("HSC 101", "CLINICAL").map((s) => s.preceptorContactPolicy)).toEqual([null, null, null, null, null, 1]);
     // Clinical days in different settings and on different floors, then an out-rotation with a preceptor and no instructor.
     expect(of("HSC 101", "CLINICAL").map((s) => [s.week, s.title, s.rotationType, s.clinicalMode, s.maxStudents, s.facultyNeeded, s.preceptorsNeeded, s.lengthHours])).toEqual([
       ...[8, 9, 10].map((w) => [w, "Skilled nursing, 2nd floor", "Long-Term Care", "Instructor-led", 8, 1, 0, 8]),
@@ -91,13 +122,13 @@ describe("the page's file, read by Rosie's importer", () => {
     expect(page.courseHours(sample.terms[0].courses[0])).toEqual({ Class: 42.45, Lab: 24, Clinical: 46 });
   });
   it("a figure nobody gave is an empty cell, and a note with tabs or line breaks cannot break the file", () => {
-    const d: Data = { classSize: null, teachingHours: null, workWeek: 40, terms: [{ semester: "Spring", courses: [{ code: "WLD 110", title: "Cutting\tProcesses", meetings: [{ type: "Lab", weeks: "1-2", day: "Thu", note: "Shop.\nSource: syllabus." }] }] }] };
+    const d: Data = { classSize: null, workload: [], terms: [{ semester: "Spring", courses: [{ code: "WLD 110", title: "Cutting\tProcesses", meetings: [{ type: "Lab", weeks: "1-2", day: "Thu", note: "Shop.\nSource: syllabus." }] }] }] };
     const r = imported(d);
     expect(r.issues).toEqual([]);
     expect(r.sessions.map((s) => [s.courseTitle, s.week, s.lengthHours, s.maxStudents, s.facultyNeeded, s.facultyContactPolicy, s.notes])).toEqual([1, 2].map((w) => ["Cutting Processes", w, null, null, null, null, "Shop. Source: syllabus."]));
   });
   it("a line with no weeks makes no sessions", () => {
-    expect(page.expand({ classSize: 20, teachingHours: 16, workWeek: 40, terms: [{ semester: "Fall", courses: [{ code: "X 1", title: "X", meetings: [{ type: "Class", groupSize: 20, instructors: 1 }] }] }] })).toEqual([]);
+    expect(page.expand({ classSize: 20, workload: [{ who: "Full-time instructor", role: "instructor", appliesTo: "All", teachingHours: 16, workWeek: 40 }], terms: [{ semester: "Fall", courses: [{ code: "X 1", title: "X", meetings: [{ type: "Class", groupSize: 20, instructors: 1 }] }] }] })).toEqual([]);
   });
 });
 
@@ -106,7 +137,7 @@ describe("changing one session without touching the others", () => {
   it("takes one week out of a run so it can differ, and leaves the rest as they were", () => {
     const c = lab(); const one = page.splitWeek(c, c.meetings[0], 3); one.instructors = 4; one.assistants = 2;
     expect(c.meetings.map((m) => [m.weeks, m.instructors, m.assistants ?? 0])).toEqual([["1-2, 4-7", 1, 0], ["3", 4, 2]]);
-    const rows = page.expand({ classSize: 40, teachingHours: 16, workWeek: 40, terms: [{ semester: "Fall", courses: [{ code: "X", title: "X", meetings: c.meetings }] }] });
+    const rows = page.expand({ classSize: 40, workload: [{ who: "Full-time instructor", role: "instructor", appliesTo: "All", teachingHours: 16, workWeek: 40 }], terms: [{ semester: "Fall", courses: [{ code: "X", title: "X", meetings: c.meetings }] }] });
     expect(rows.map((r) => [r[9], r[5], r[15], r[17]])).toEqual([[1, 1, 1, 0], [2, 2, 1, 0], [3, 3, 4, 2], [4, 4, 1, 0], [5, 5, 1, 0], [6, 6, 1, 0], [7, 7, 1, 0]]);
     // A line with a single week is already on its own.
     expect(page.splitWeek(c, one, 3)).toBe(one);
@@ -117,6 +148,15 @@ describe("changing one session without touching the others", () => {
     const again = page.splitWeek(c, c.meetings[0], 7); again.label = "Check-off";
     expect(page.tidy(c).meetings.map((m) => [m.weeks, m.label ?? null])).toEqual([["1-6", null], ["7", "Check-off"]]);
     void one;
+  });
+  it("a week's title goes with it when it is taken out, and comes back when the weeks fold", () => {
+    const c: { meetings: Meeting[] } = { meetings: [{ type: "Lab", weeks: "1-4", groupSize: 10, instructors: 1, titles: { "2": "Positioning", "3": "Medication" } }] };
+    const three = page.splitWeek(c, c.meetings[0], 3); three.instructors = 2;
+    expect(c.meetings.map((m) => [m.weeks, m.instructors, m.titles ?? null])).toEqual([["1-2, 4", 1, { "2": "Positioning" }], ["3", 2, { "3": "Medication" }]]);
+    three.instructors = 1;
+    expect(page.tidy(c).meetings.map((m) => [m.weeks, m.titles])).toEqual([["1-4", { "2": "Positioning", "3": "Medication" }]]);
+    // Titles alone never keep weeks apart: two lines that differ only in their titles are one line.
+    expect(page.sameButWeeks({ type: "Class", weeks: "1", titles: { "1": "Intro" } }, { type: "Class", weeks: "2" })).toBe(true);
   });
   it("knows what counts as the same: an empty value is a missing one, but an unknown workload credit is not the program's", () => {
     const base = { type: "Class", weeks: "1", groupSize: 20, instructors: 1 };
@@ -131,7 +171,7 @@ describe("changing one session without touching the others", () => {
 describe("the kit", () => {
   it("the instructions carry the rules the kit depends on", () => {
     const text = readFileSync(`${DIR}/project-instructions.md`, "utf8");
-    for (const rule of ["Missing is not zero", "Length is the clock window", "Show each session's own staffing", "Do not include personal information", "change only the JSON", "Download for Rosie", "Design & sequence"]) expect(text).toContain(rule);
+    for (const rule of ["Missing is not zero", "Length is the clock window", "Show each session's own staffing", "Give sessions their titles", "Log the workload policy on its own", "Do not include personal information", "change only the JSON", "Download for Rosie", "Design & sequence"]) expect(text).toContain(rule);
   });
   it("the page is one self-contained file with one data block, and its sample is marked as invented", () => {
     expect(html.match(/id="template-data"/g)).toHaveLength(1);

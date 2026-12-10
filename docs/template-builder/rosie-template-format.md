@@ -13,15 +13,19 @@ You write this; the page turns it into the cards the person sees and into the ro
 {
   "provider": "…", "program": "…", "credential": "…",
   "classSize": 40, "classSizeSource": "where that number came from",
-  "teachingHours": 16, "workWeek": 40, "loadSource": "the provider's load policy",
   "prepared": "Prepared 3 March from the weekly schedule and catalog page",
-  "terms": [ { "name": "Term 1", "semester": "Fall", "weeks": 15, "courses": [ {
+  "workload": [
+    { "who": "Full-time instructor", "role": "instructor", "appliesTo": "All", "teachingHours": 16, "workWeek": 40, "maxHours": 20,
+      "source": "Faculty handbook 2026, section 4.2: \"a full load is 16 contact hours in a 40-hour week\"." },
+    { "who": "Lab assistant", "role": "assistant", "appliesTo": "All", "credit": 1, "source": "Paid by the hour in the room (coordinator, 3 March)." } ],
+  "terms": [ { "name": "Term 1", "semester": "Fall", "weeks": 15, "starts": "2027-08-23", "courses": [ {
     "code": "HSC 101", "title": "Foundations of Patient Care", "credits": 6,
     "catalog": { "Class": 45, "Lab": 21, "Clinical": 48 },
     "confirmed": false,
-    "meetings": [ { "type": "Lab", "label": "Simulation", "weeks": "1-7, 9", "day": "Tue", "start": "09:00", "end": "12:00",
-                    "groupSize": 10, "instructors": 1, "assistants": 0.5, "preceptors": 0, "credit": 2.5,
-                    "location": "Skills lab", "delivery": "In-person", "setting": "Long-Term Care", "supervision": "Instructor-led",
+    "meetings": [ { "type": "Lab", "weeks": "1-7, 9", "day": "Tue", "start": "09:00", "end": "12:00",
+                    "titles": { "1": "Hand hygiene and vital signs", "2": "Moving and positioning" },
+                    "groupSize": 10, "instructors": 1, "assistants": 0.5, "preceptors": 0,
+                    "location": "Skills lab", "delivery": "In-person",
                     "note": "What the source said, and the source." } ],
     "questions": [ { "ask": "What you assumed or still need", "why": "What changes if it is wrong", "answer": "" } ]
   } ] } ]
@@ -31,16 +35,18 @@ You write this; the page turns it into the cards the person sees and into the ro
 | Field | Meaning | Leave it out when |
 |---|---|---|
 | `classSize` | Students sitting the program together — not a cap | it is not known (ask) |
-| `teachingHours`, `workWeek` | A full-time instructor's hours with students, and their work week. The page divides them to get the workload credit per teaching hour | the provider has no stated load |
+| `workload` | The provider's workload policy, one entry per kind of person. `role` is instructor, assistant or preceptor; `appliesTo` is All, Class, Lab or Clinical; give `teachingHours` and `workWeek` (the page divides them) or a stated `credit` per teaching hour; `maxHours` when the policy caps the week; `source` in the policy's words with its document and date | the provider has none (ask) |
+| `starts` (on a term) | The date week 1 starts, as YYYY-MM-DD; the page puts a date on every session | it is not known |
 | `catalog` | The catalog's hours for the course, by Class / Lab / Clinical | the catalog does not say |
 | `type` | Class, Lab or Clinical (Clinical also covers work-based learning) | never |
-| `label` | A short name for the line | it adds nothing |
+| `titles` | Session titles by week, in the source's words: `{ "3": "Medication administration" }` | the source names none |
+| `label` | The kind of session, when a whole line is a named thing: Simulation, Check-off, Bootcamp | it adds nothing |
 | `weeks` | The weeks of the term it happens in: "1-15", "1-7, 9", "8" | they are not known (the page shows "Still needed") |
 | `day`, `start`, `end` | Mon…Sun and 24-hour clock times | there is no fixed day or time |
 | `hours` | Length in hours, only when there is no clock window (online work, a placement on the site's schedule) | `start` and `end` are given |
 | `groupSize` | The most students in ONE group | it is not known |
 | `instructors`, `assistants`, `preceptors` | People needed for one group; a shared person is a fraction | zero (assistants, preceptors) |
-| `credit` | Workload credit per teaching hour for this line only. Leave it out to use the program's. Write `null` when it is genuinely not known | it is the program's |
+| `credit` | Workload credit per teaching hour for this line only, when it is a stated exception to the policy. Write `null` when it is genuinely not known | the policy covers it |
 | `location` | The room or kind of place: Classroom, Skills lab, Simulation lab, Clinical site, Online, or the provider's own room name | not known |
 | `delivery` | In-person (the default), Online — synchronous, Online — asynchronous, Hybrid, HyFlex | in person |
 | `setting`, `supervision` | For Clinical lines: the kind of site, and Instructor-led / Preceptor-led / Observation | not Clinical |
@@ -94,9 +100,9 @@ and read the "Show every session" table.
   groups is a fraction: one extra instructor helping four groups at once is 0.25 each.
 - **Workload multiplier (policy).** How the provider turns teaching time into workload. If a full-time instructor
   teaches 16 hours of a 40-hour week, each teaching hour is credited 40 ÷ 16 = 2.5 hours. Ask for the provider's
-  workload or load policy; if it is stated another way (credit-hour loads, percent of effort), put their rule in
-  `loadSource` in their words, show the arithmetic that converts it in the chat, and add a question asking them to
-  confirm the conversion. If they have no stated policy, leave `teachingHours` out and say so.
+  workload or load policy and log it in `workload`. If it is stated another way (credit-hour loads, percent of
+  effort), put the rule in `source` in their words, show the arithmetic that converts it in the chat, and add a
+  question asking them to confirm the conversion. If they have no stated policy, leave `workload` empty and say so.
 - **Weeks.** Rosie places each session in its week of the term, so it can tell that a lab runs weeks 1–7 and
   clinicals weeks 8–13. "Meets all semester" is not enough when something starts late, stops early or skips a week.
 - **Clinical and work-based seats.** A Clinical row at a site, with a Rotation type, asks that kind of site for

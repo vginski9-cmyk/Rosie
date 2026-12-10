@@ -27,7 +27,8 @@ An invented course, to show the steps. `review-page.html` carries the same inven
     { "ask": "Does class run all 15 weeks, including the weeks with clinical days? We assumed every week.", "why": "The message gives weeks for lab and clinical but not for class.", "answer": "" } ] }
 ```
 
-With `"classSize": 40, "teachingHours": 16, "workWeek": 40` at the top.
+With `"classSize": 40` at the top and the load in the policy list:
+`"workload": [ { "who": "Full-time instructor", "role": "instructor", "appliesTo": "All", "teachingHours": 16, "workWeek": 40, "source": "Coordinator's message, 3 March: full-time faculty teach 16 hours a week." } ]`.
 
 ## 3. What the person sees
 
@@ -55,4 +56,5 @@ weeks; clicking week 7 of the lab and adding an instructor puts week 7 on its ow
   "Nursing home" became the setting *Long-Term Care* without a question, because that is what the words mean. The
   message names no unit or floor, so `unit` is left out.
 - Nothing was rounded to the catalog's hours. The class is 2.83 hours because that is 9:00 to 11:50.
-- No workload credit is written on any line: the program's 40 ÷ 16 = 2.5 applies to all of them.
+- No workload credit is written on any session: the policy's 40 ÷ 16 = 2.5 applies to all of them. The message
+  does not name what each meeting covers, so there are no `titles`; the person can type them into the rows.

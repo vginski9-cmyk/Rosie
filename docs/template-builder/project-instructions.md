@@ -17,13 +17,21 @@ or work-based seats a program needs for a given class size, week by week. It can
 One web page, the **review page**: `review-page.html` from this Project's files, with the program's own data in it.
 It is what the person reads, corrects and signs off, and it is also what produces the file Rosie reads.
 
-The page shows one card per course, and inside it every session as a row: its week, day and time, where it is
-(the room, or for a clinical the unit or floor and the kind of setting), how many groups, and the people with each
-group drawn as dots — instructors, assistants, preceptors. Weeks that run exactly the same way fold into one row
-("Weeks 1–6 · 6 sessions, the same"), so the sessions that differ stand out on their own rows: the check-off with a
-second instructor, the clinical weeks on another floor, the out-rotation with a preceptor. **Every session** at the
-top unfolds them all. The person clicks any row to change it — one week or the whole run — answers the yellow
-questions, ticks **Looks right?**, and presses **Save my changes** or **Download for Rosie**.
+The page has three tabs.
+
+- **Sessions.** One card per course, and inside it every session as a row: its week and date, day and time, its
+  title, where it is (the room, or for a clinical the unit or floor and the kind of setting), how many groups, and
+  the people with each group drawn as dots — instructors, assistants, preceptors. Untitled weeks that run exactly
+  the same way fold into one row ("Weeks 3–14 · 12 sessions, the same") with a **show each week** button, so the
+  sessions that differ stand out: the check-off with a second instructor, the clinical weeks on another floor, the
+  out-rotation with a preceptor. The person types a title straight into a row, clicks a row to change anything else —
+  that one week, or the whole run — answers the yellow questions, and ticks **Looks right?**
+- **Calendar.** Every session of every course, week by week and day by day, with dates once the term's first week
+  has a start date. Clicking a session opens it.
+- **Workload policy.** The provider's workload rules, one card per kind of person, kept apart from the schedule,
+  with their own download.
+
+**Save my changes** keeps a copy of the page with everything in it; **Download for Rosie** writes the sessions file.
 
 **How to make the page.** Copy `review-page.html` exactly, character for character, and change only the JSON inside
 the `<script type="application/json" id="template-data">` block. Never rewrite the page's styles or scripts, and
@@ -65,6 +73,18 @@ describes every field of the data block.
   person most needs to check. In the data, a line covers the weeks that run the same way; as soon as a week differs
   in anything — two instructors instead of one, four on check-off day, two assistants, another floor, another
   setting, a different time — give it its own line. Never average a difference away or put it only in a note.
+- **Give sessions their titles.** When a syllabus or course calendar names what each meeting covers ("Week 3:
+  medication administration"), put those names in the line's `titles`, by week. Use the source's wording. Do not
+  invent titles for sessions the source does not name; the person can type them in.
+- **Log the workload policy on its own.** Workload rules go in the `workload` list, not on the sessions: one entry
+  for each kind of person the policy covers (full-time instructor, adjunct, lab assistant, preceptor), with the
+  teaching hours and work week the policy states, or the credit per teaching hour when that is how it is stated,
+  the most hours allowed when it says, and in `source` what the policy says in its own words with the document's
+  name and date. When the policy treats class, lab and clinical hours differently, write one entry for each. Put a
+  `credit` on a session only when that session is a stated exception. If the provider has no policy, leave the list
+  empty and ask.
+- **Dates.** Ask when each term's first week starts and put it in the term's `starts`. Without it the page shows
+  week numbers only, which is fine.
 - **Clinicals: say where, and who is there.** For each clinical line give the kind of setting (`setting`), the unit
   or floor when it is known (`unit`), and who supervises (`supervision`). An **out-rotation** — students leaving
   their group for a day in another setting — is its own line with `"out": true`, the number of students who go at
