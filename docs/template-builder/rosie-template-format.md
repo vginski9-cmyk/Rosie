@@ -14,11 +14,7 @@ You write this; the page turns it into the cards the person sees and into the ro
   "provider": "…", "program": "…", "credential": "…",
   "classSize": 40, "classSizeSource": "where that number came from",
   "prepared": "Prepared 3 March from the weekly schedule and catalog page",
-  "workload": [
-    { "who": "Full-time instructor", "role": "instructor", "appliesTo": "All", "teachingHours": 16, "workWeek": 40, "maxHours": 20,
-      "source": "Faculty handbook 2026, section 4.2: \"a full load is 16 contact hours in a 40-hour week\"." },
-    { "who": "Lab assistant", "role": "assistant", "appliesTo": "All", "credit": 1, "source": "Paid by the hour in the room (coordinator, 3 March)." } ],
-  "terms": [ { "name": "Term 1", "semester": "Fall", "weeks": 15, "starts": "2027-08-23", "courses": [ {
+  "terms": [ { "name": "Term 1", "semester": "Fall", "weeks": 15, "courses": [ {
     "code": "HSC 101", "title": "Foundations of Patient Care", "credits": 6,
     "catalog": { "Class": 45, "Lab": 21, "Clinical": 48 },
     "confirmed": false,
@@ -35,8 +31,6 @@ You write this; the page turns it into the cards the person sees and into the ro
 | Field | Meaning | Leave it out when |
 |---|---|---|
 | `classSize` | Students sitting the program together — not a cap | it is not known (ask) |
-| `workload` | The provider's workload policy, one entry per kind of person. `role` is instructor, assistant or preceptor; `appliesTo` is All, Class, Lab or Clinical; give `teachingHours` and `workWeek` (the page divides them) or a stated `credit` per teaching hour; `maxHours` when the policy caps the week; `source` in the policy's words with its document and date | the provider has none (ask) |
-| `starts` (on a term) | The date week 1 starts, as YYYY-MM-DD; the page puts a date on every session | it is not known |
 | `catalog` | The catalog's hours for the course, by Class / Lab / Clinical | the catalog does not say |
 | `type` | Class, Lab or Clinical (Clinical also covers work-based learning) | never |
 | `titles` | Session titles by week, in the source's words: `{ "3": "Medication administration" }` | the source names none |
@@ -46,7 +40,6 @@ You write this; the page turns it into the cards the person sees and into the ro
 | `hours` | Length in hours, only when there is no clock window (online work, a placement on the site's schedule) | `start` and `end` are given |
 | `groupSize` | The most students in ONE group | it is not known |
 | `instructors`, `assistants`, `preceptors` | People needed for one group; a shared person is a fraction | zero (assistants, preceptors) |
-| `credit` | Workload credit per teaching hour for this line only, when it is a stated exception to the policy. Write `null` when it is genuinely not known | the policy covers it |
 | `location` | The room or kind of place: Classroom, Skills lab, Simulation lab, Clinical site, Online, or the provider's own room name | not known |
 | `delivery` | In-person (the default), Online — synchronous, Online — asynchronous, Hybrid, HyFlex | in person |
 | `settings` | For Clinical lines: every setting that would do for the session, as a list — any one satisfies it. Use these names where they fit, because Rosie recognizes them: Med-Surg, Critical Care, Emergency, Operating Room, Obstetrics, Pediatrics, Behavioral Health, Long-Term Care, Ambulatory Clinic, Community Health, Home Health, Hospice, Dialysis, Endoscopy. Another name is allowed; Rosie will ask someone to map it | not known (the page asks "Which settings?") |
@@ -56,8 +49,8 @@ You write this; the page turns it into the cards the person sees and into the ro
 | `note` | One or two sentences: what the source said, any reading, the source | never |
 | `confirmed`, `answer` | The person's ticks and answers. Start them false and empty; keep whatever a saved page holds | — |
 
-A line with a missing figure Rosie needs (weeks, length, group size, instructors, workload credit) shows **Still
-needed** in red on the page. That is the right outcome when the figure is not known.
+A line with a missing figure Rosie needs (weeks, length, group size, instructors) shows **Still needed** in red on
+the page. That is the right outcome when the figure is not known.
 
 ## The rows Rosie reads
 
@@ -82,11 +75,11 @@ and read the "Show every session" table.
 | Length (hours) | Hours from start to end, as a decimal | 1.83 |
 | Max students | The most students ONE group of this session can hold | 10 |
 | Faculty | Instructors needed for one group for the whole session | 1 |
-| Faculty policy | Workload multiplier: work hours credited for each hour in front of students | 2.5 |
+| Faculty policy | Left empty by the template: the workload rule belongs to whoever is assigned, later | |
 | Support staff | Lab assistants, technicians and the like, for one group | 0.5 |
-| Support policy | Their multiplier, usually 1 | 1 |
+| Support policy | Left empty, for the same reason | |
 | Preceptors | Site staff who supervise, for one group (clinical and work-based only) | 1 |
-| Preceptor policy | Their multiplier, usually 1 | 1 |
+| Preceptor policy | Left empty, for the same reason | |
 | Rotation type | The kind of setting a clinical or work-based session needs | Med-Surg · Long-Term Care · Operating Room |
 | Clinical mode | Instructor-led, Preceptor-led, Simulation or Observation | Instructor-led |
 | Notes | What the source said, any reading you made, and the source | see below |
@@ -104,12 +97,10 @@ and read the "Show every session" table.
   site seats are needed. A program cap ("we admit up to 40") is not a group size.
 - **Instructor hours.** Length × Faculty × groups. Two instructors in a room is Faculty 2. A person shared across
   groups is a fraction: one extra instructor helping four groups at once is 0.25 each.
-- **Workload multiplier (policy).** How the provider turns teaching time into workload. If a full-time instructor
-  teaches 16 hours of a 40-hour week, each teaching hour is credited 40 ÷ 16 = 2.5 hours. Ask for the provider's
-  workload or load policy and log it in `workload`. If it is stated another way (credit-hour loads, percent of
-  effort), put the rule in `source` in their words, show the arithmetic that converts it in the chat, and add a
-  question asking them to confirm the conversion. If they have no stated policy, leave `workload` empty and say so.
-- **Weeks.** Rosie places each session in its week of the term, so it can tell that a lab runs weeks 1–7 and
+- **People, not names.** The counts say how many instructors, assistants and preceptors one group needs. Who is
+  assigned, and each person's workload policy, comes after the template and is not recorded here.
+- **Weeks, not dates.** A template has no calendar dates: it is reused every time the program runs. Rosie places
+  each session in its week of the term, so it can tell that a lab runs weeks 1–7 and
   clinicals weeks 8–13. "Meets all semester" is not enough when something starts late, stops early or skips a week.
 - **Clinical and work-based seats.** A Clinical row at a site, with a Rotation type, asks that kind of site for
   Max students seats on that day.

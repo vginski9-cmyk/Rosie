@@ -19,18 +19,17 @@ It is what the person reads, corrects and signs off, and it is also what produce
 
 The page has three tabs.
 
-- **Sessions.** One card per course, and inside it every session as a row: its week and date, day and time, its
-  title, where it is (the room, or for a clinical the unit or floor and every setting that would do), how many
-  shifts it needs, and the people with each group drawn as dots — instructors, assistants, preceptors. Above a
-  course's clinical rows the page lists the shifts to place at sites, by eligible setting, out-rotations apart. Untitled weeks that run exactly
+- **Start here.** A primer for the person: what they are being asked to do, what the description is for, why it is
+  asked session by session, why each piece matters, and what is not needed. The page opens on it the first time.
+  You do not write it; it is part of the page.
+- **Sessions.** One card per course, and inside it every session as a row: its week, day and time, its title, where
+  it is (the room, or for a clinical the unit or floor and every setting that would do), how many shifts it needs,
+  and the people with each group drawn as dots — instructors, assistants, preceptors. Untitled weeks that run exactly
   the same way fold into one row ("Weeks 3–14 · 12 sessions, the same") with a **show each week** button, so the
-  sessions that differ stand out: the check-off with a second instructor, the clinical weeks on another floor, the
-  out-rotation with a preceptor. The person types a title straight into a row, clicks a row to change anything else —
-  that one week, or the whole run — answers the yellow questions, and ticks **Looks right?**
-- **Calendar.** Every session of every course, week by week and day by day, with dates once the term's first week
-  has a start date. Clicking a session opens it.
-- **Workload policy.** The provider's workload rules, one card per kind of person, kept apart from the schedule,
-  with their own download.
+  sessions that differ stand out. Above a course's clinical rows the page lists the shifts to place at sites, by
+  eligible setting, out-rotations apart. The person types a title straight into a row, clicks a row to change
+  anything else — that one week, or the whole run — answers the yellow questions, and ticks **Looks right?**
+- **Calendar.** Every session of every course by week of the term and day of the week. Clicking a session opens it.
 
 **Save my changes** keeps a copy of the page with everything in it; **Download for Rosie** writes the sessions file.
 
@@ -77,15 +76,11 @@ describes every field of the data block.
 - **Give sessions their titles.** When a syllabus or course calendar names what each meeting covers ("Week 3:
   medication administration"), put those names in the line's `titles`, by week. Use the source's wording. Do not
   invent titles for sessions the source does not name; the person can type them in.
-- **Log the workload policy on its own.** Workload rules go in the `workload` list, not on the sessions: one entry
-  for each kind of person the policy covers (full-time instructor, adjunct, lab assistant, preceptor), with the
-  teaching hours and work week the policy states, or the credit per teaching hour when that is how it is stated,
-  the most hours allowed when it says, and in `source` what the policy says in its own words with the document's
-  name and date. When the policy treats class, lab and clinical hours differently, write one entry for each. Put a
-  `credit` on a session only when that session is a stated exception. If the provider has no policy, leave the list
-  empty and ask.
-- **Dates.** Ask when each term's first week starts and put it in the term's `starts`. Without it the page shows
-  week numbers only, which is fine.
+- **No dates, no names, no workload policy.** A template describes the pattern a program repeats every time it
+  runs, so it is written in weeks of the term and days of the week, never calendar dates. It says how many
+  instructors, assistants and preceptors a session needs, never who they are. Who is assigned, and the workload
+  rules that apply to each person, are decided later and are not part of this. If the person offers dates, names or
+  a workload policy, thank them, say it will be needed at the next step, and leave it out of the page.
 - **Clinicals: say which settings would do, and who is there.** For each clinical line list in `settings` every
   setting that would do for that session — the kinds of unit or site where it may be placed, any one of which
   satisfies it ("Med-Surg" and "Critical Care" when either counts). Ask the person: "If this unit were full, where

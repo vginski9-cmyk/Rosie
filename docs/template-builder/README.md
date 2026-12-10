@@ -20,10 +20,9 @@ questions, tick each course, and press **Download for Rosie**.
 
 1. Opens a chat in the Project, says what program it is and uploads what they have.
 2. Answers Claude's questions, a few at a time.
-3. Reads the review page. On **Sessions**: types session titles into the rows, clicks a row to change it (one week,
-   or a run of weeks that are the same), answers the yellow questions, ticks **Looks right?** on each course. On
-   **Calendar**: sees the whole term week by week, with dates. On **Workload policy**: checks the provider's
-   workload rules, logged on their own.
+3. Reads the review page. **Start here** explains what is being asked and why. On **Sessions**: types session titles
+   into the rows, clicks a row to change it (one week, or a run of weeks that are the same), answers the yellow
+   questions, ticks **Looks right?** on each course. On **Calendar**: sees the whole term by week and weekday.
 4. Presses **Save my changes** to keep a copy of the page, and **Download for Rosie** when it is right.
 5. In Rosie: creates or opens the program, and on **Design & sequence** drops the downloaded file on "Already have
    this in a spreadsheet? Drop it here." (or pastes the copied text). Rosie previews it and imports it.
@@ -38,10 +37,11 @@ read, and nothing is skipped.
 
 Not carried by the import, and entered by hand in Rosie: the program's name, type and credential (when creating
 it), the class size, the full-time teaching load and each term's weeks. A session's end time and the other groups'
-times are not read. Course credits and the person's answers to questions stay on the page. The workload policy
-has its own download; Rosie does not import it, so its lines are entered on Rosie's workload settings by hand. Each
-session row does carry the credit the policy gives it. Session dates are shown on the page only: Rosie dates
-sessions itself from the college calendar.
+times are not read. Course credits and the person's answers to questions stay on the page.
+
+The template carries no dates, no names and no workload policy. It is the pattern the program repeats: weeks of
+the term, days of the week, and how many people each session needs. Dates come from the calendar when the program
+is scheduled; who is assigned, and each person's workload policy, comes after that.
 
 ## Keeping the kit and Rosie in step
 

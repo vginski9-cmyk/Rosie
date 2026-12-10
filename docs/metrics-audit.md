@@ -1436,3 +1436,21 @@ The owner asked about Cape Fear's nursing transition track, which "merges with t
 **Not verified:** a live Claude Project producing the page. **Audit:** not rerun; no seed or app code changed. Tests: 864 in all. Types and the production build are clean.
 
 **Follow-ups, listed not done:** the Rosie-side import (agreed, not started); the setting-rule fix above; a program-wide placement summary across courses and terms; shifts against the sites a provider actually has, which needs Rosie's site data.
+
+### Template builder: no dates, no people or workload policy, and a primer (2026-12-10)
+
+**What the owner said:** "Don't change the Rosie platform yet. Let's pause all of that and focus squarely on the template." Then: "Let's be agnostic on specific dates for the template and calendar. I think we need a primer page on what the assignment is, why we want data formatted this way, and why some of these things are important. What are the best ways to present this data for people to edit? I feel like assigning people (with their own workload policies) comes later."
+
+**The rule built** (`docs/template-builder/review-page.html`; nothing in Rosie's app changed, and from this entry on the template's commits go to the session branch only, not the default branch, so they do not redeploy the site).
+- **No dates.** The "Week 1 starts" date, the dates on rows and the dates on the calendar are removed. The calendar is week of the term by day of the week.
+- **No people, no workload policy.** The Workload policy tab, the per-session workload credit and the "workload credit still needed" flag are removed. A session says how many instructors, assistants and preceptors each group needs and nothing about who or under what rule. The three policy columns of the sessions file are written empty.
+- **A primer.** A new first tab, **Start here**, which the page opens on until the person has started: what they are asked to do (four steps), what the description is for, why it is asked session by session (with one annotated row), why each piece matters (week not date, day and time, group size, people with each group, eligible settings, out-rotations, titles), what is not needed (dates, names and workload, anything about students), and what to do when something is not known.
+- The instructions tell the Project to leave dates, names and workload policy out, and to say they are needed at a later step if offered.
+
+**Withdrawn from the two entries above:** the term start date and the workload policy tab with its download. An older saved page that holds either opens without them shown. The Rosie-side import and the setting-rule fix are paused with everything else on the platform.
+
+**Tested:** `test/templatebuilder.test.ts` (22). In a browser: the page opens on the primer, goes to the sessions, has no date input, exports empty policy columns, and a page with progress reopens on the sessions.
+
+**Not verified:** a live Claude Project producing the page. **Audit:** not rerun; no seed or app code changed. Tests: 863 in all.
+
+**Follow-ups, listed not done:** the owner's question of how best to present the data for editing (answered in conversation; a choice is theirs); a later step for assigning people and their workload policies; a try-out with a real program.

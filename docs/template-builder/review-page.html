@@ -35,8 +35,6 @@
   .dot.a { background:var(--asst); } .dot.p { background:var(--prec); }
   .dot.half { background:linear-gradient(90deg,var(--inst) 50%,#d5dce6 50%); } .dot.a.half { background:linear-gradient(90deg,var(--asst) 50%,#d5dce6 50%); } .dot.p.half { background:linear-gradient(90deg,var(--prec) 50%,#d5dce6 50%); }
   h2 { display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--faint); margin:28px 0 10px; font-weight:700; }
-  h2 label { text-transform:none; letter-spacing:0; font-weight:500; font-size:13.5px; color:var(--soft); }
-  h2 input { border:1px solid var(--line); border-radius:8px; padding:3px 7px; background:#fff; }
   .course { background:var(--card); border:1px solid var(--line); border-radius:16px; margin-bottom:12px; overflow:hidden; }
   .course.done { border-color:#bfe6d0; }
   .head { display:flex; gap:12px; align-items:center; padding:13px 16px; cursor:pointer; }
@@ -95,12 +93,18 @@
   .ev { display:block; width:100%; text-align:left; border:0; border-left:3px solid var(--class); background:#eef5fd; border-radius:6px; padding:3px 7px; margin-bottom:4px; font-size:12.5px; line-height:1.3; }
   .ev.Lab { border-color:var(--lab); background:#f3effc; } .ev.Clinical { border-color:var(--clinical); background:#fdf1e7; }
   .ev b { display:block; } .ev span { color:var(--soft); }
-  .pol { background:var(--card); border:1px solid var(--line); border-radius:16px; margin-bottom:12px; padding:14px 16px; }
-  .pol-top { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; margin-bottom:12px; }
-  .pol-who { flex:1 1 240px; border:1px solid transparent; border-radius:8px; padding:4px 8px; font-size:18px; font-weight:700; background:transparent; }
-  .pol-who:hover { border-color:var(--line); } .pol-who:focus { border-color:#9fb4d0; background:#fff; outline:none; }
-  .pol-credit { text-align:right; color:var(--soft); } .pol-credit b { font-size:22px; color:var(--ink); } .pol-credit small { display:block; font-size:12.5px; }
-  .pol-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px 12px; align-items:end; }
+  .primer { max-width:760px; }
+  .pcard { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px 20px; margin-bottom:12px; }
+  .pcard.lead { border-color:#f1c5d2; background:linear-gradient(180deg,#fff7f9,#fff 60%); }
+  .pcard .ph { font-size:19px; font-weight:700; margin:0 0 6px; }
+  .pcard p { margin:0 0 10px; } .pcard p:last-child { margin-bottom:0; }
+  .muted { color:var(--soft); font-size:14px; }
+  .steps { margin:4px 0 12px; padding:0; list-style:none; counter-reset:n; }
+  .steps li { counter-increment:n; position:relative; padding:5px 0 5px 38px; }
+  .steps li:before { content:counter(n); position:absolute; left:0; top:4px; width:26px; height:26px; border-radius:50%; background:var(--accent); color:#fff; font-weight:700; font-size:14px; display:flex; align-items:center; justify-content:center; }
+  .demo { border:1px solid var(--line); border-radius:12px; overflow:hidden; margin-top:4px; } .demo .muted { margin:0; padding:8px 16px 10px; border-top:1px solid #f0f3f7; background:#fafbfd; }
+  .why { margin:0; } .why dt { font-weight:700; margin-top:12px; } .why dt:first-child { margin-top:2px; } .why dd { margin:2px 0 0; color:var(--soft); }
+  .plain { margin:0; padding-left:20px; } .plain li { margin:5px 0; }
   .gap { color:#b3261e; }
   .note { color:var(--soft); font-size:14px; margin:10px 2px; }
   dialog { border:0; border-radius:16px; padding:22px; max-width:640px; width:calc(100% - 32px); box-shadow:0 20px 60px rgba(15,25,40,.25); }
@@ -111,7 +115,7 @@
 </head>
 <body>
 <div class="bar"><div class="bar-in">
-  <div class="tabs" id="tabs"><button data-tab="sessions" class="on">Sessions</button><button data-tab="calendar">Calendar</button><button data-tab="policy">Workload policy</button></div>
+  <div class="tabs" id="tabs"><button data-tab="primer">Start here</button><button data-tab="sessions">Sessions</button><button data-tab="calendar">Calendar</button></div>
   <div class="progress"><span id="progress-text"></span><div class="track"><i id="progress-fill"></i></div></div>
   <button class="btn" id="save-page" title="Download this page with your changes in it">Save my changes</button>
   <button class="btn primary" id="for-rosie" title="The file Rosie reads">Download for Rosie</button>
@@ -282,7 +286,6 @@
               "end": "14:50",
               "groupSize": 20,
               "instructors": 1,
-              "credit": null,
               "location": "Classroom",
               "note": "Hybrid: meets in person four times, in two groups of 20. Source: weekly schedule."
             },
@@ -293,7 +296,6 @@
               "hours": 1.83,
               "groupSize": 20,
               "instructors": 1,
-              "credit": null,
               "delivery": "Online — asynchronous",
               "location": "Online",
               "note": "The other eleven weeks are online; each carries the class period's length. Source: weekly schedule."
@@ -304,40 +306,10 @@
               "ask": "Which weeks are the four in-person meetings? We placed them in weeks 1, 5, 10 and 15.",
               "why": "It decides which weeks need two classrooms.",
               "answer": ""
-            },
-            {
-              "ask": "What workload credit does an instructor get for this seminar? None is stated.",
-              "why": "Without it the seminar's instructors are not counted in the staffing total.",
-              "answer": ""
             }
           ]
         }
-      ],
-      "starts": "2027-08-23"
-    }
-  ],
-  "workload": [
-    {
-      "who": "Full-time instructor",
-      "role": "instructor",
-      "appliesTo": "All",
-      "teachingHours": 16,
-      "workWeek": 40,
-      "source": "The provider's load policy: 16 hours with students in a 40-hour week."
-    },
-    {
-      "who": "Lab assistant",
-      "role": "assistant",
-      "appliesTo": "All",
-      "credit": 1,
-      "source": "Paid by the hour in the room; no preparation time credited."
-    },
-    {
-      "who": "Site preceptor",
-      "role": "preceptor",
-      "appliesTo": "All",
-      "credit": 1,
-      "source": "The site's own staff; counted hour for hour."
+      ]
     }
   ]
 }
@@ -346,7 +318,6 @@
 <script>
 /* CORE-START — the arithmetic, with no page in it: tested against Rosie's importer (test/templatebuilder.test.ts). */
 var HEADERS = ["Term", "Semester", "Course code", "Course title", "Session type", "Session number", "Session title", "Delivery mode", "Location", "Week", "Day", "Start time", "End time", "Length (hours)", "Max students", "Faculty", "Faculty policy", "Support staff", "Support policy", "Preceptors", "Preceptor policy", "Rotation type", "Clinical mode", "Notes"];
-var POLICY_HEADERS = ["Who", "Counts as", "Applies to", "Teaching hours a week", "Work week (hours)", "Work hours credited per teaching hour", "Most teaching hours a week", "Source"];
 var DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 var DAY_NAMES = { Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday", Sun: "Sunday" };
 function r2(x) { return Math.round(x * 100) / 100; }
@@ -369,19 +340,6 @@ function lengthOf(m) {
   var a = minutes(m.start), b = minutes(m.end);
   return a != null && b != null && b > a ? r2((b - a) / 60) : null;
 }
-/** What one workload-policy entry credits per teaching hour: its stated figure, else its work week ÷ its teaching hours; null when neither is known. */
-function policyCredit(p) {
-  if (!p) return null;
-  if (typeof p.credit === "number") return p.credit;
-  return p.teachingHours > 0 && p.workWeek > 0 ? r2(p.workWeek / p.teachingHours) : null;
-}
-/** The policy entry that covers a role for a kind of session: the first one written for that kind, else the first for all kinds. */
-function policyFor(d, role, type) {
-  var list = (d.workload || []).filter(function (p) { return p.role === role; });
-  return list.filter(function (p) { return p.appliesTo === type; })[0] || list.filter(function (p) { return !p.appliesTo || p.appliesTo === "All"; })[0] || null;
-}
-/** Instructor credit for a line: its own when it sets one (null = not known), else the policy's. */
-function creditOf(m, d) { return m.credit === undefined ? policyCredit(policyFor(d, "instructor", m.type)) : m.credit; }
 function groupsOf(m, d) { return m.groupSize > 0 && d.classSize > 0 ? Math.ceil(d.classSize / m.groupSize) : null; }
 /** Shifts one session needs: the session run once for each group the class makes at its group size. Null when either is unknown. */
 function shiftsOf(m, d) { return groupsOf(m, d); }
@@ -415,15 +373,8 @@ function courseHours(course) {
 }
 /** The title of one week's session: its own title, the line's name, and for a clinical its unit and whether it is an out-rotation. */
 function titleOf(m, week) { return [m.out ? "Out-rotation" : null, (m.titles || {})[String(week)] || null, m.label || null, m.unit || null].filter(Boolean).join(" · "); }
-/** The calendar date of a session: the term's first Monday-week plus its week and weekday; null without a start date or a day. */
-function dateOf(term, week, day) {
-  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String((term || {}).starts || "")), di = DAYS.indexOf(day);
-  if (!m || di < 0 || !(week >= 1)) return null;
-  var start = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
-  var monday = new Date(start.getTime() - ((start.getUTCDay() + 6) % 7) * 86400000);
-  return new Date(monday.getTime() + ((week - 1) * 7 + di) * 86400000).toISOString().slice(0, 10);
-}
-/** Every session as one row in Rosie's columns: a line repeats once for each of its weeks, numbered in week order within a course and type. */
+/** Every session as one row in Rosie's columns: a line repeats once for each of its weeks, numbered in week order within a course and type.
+ *  The three workload-policy columns are left empty: who teaches a session, and under which workload policy, is decided later, not in the template. */
 function expand(d) {
   var rows = [];
   (d.terms || []).forEach(function (term, ti) {
@@ -436,25 +387,23 @@ function expand(d) {
         var m = s.m; n[m.type] = (n[m.type] || 0) + 1;
         var clean = function (v) { return v == null ? "" : String(v).replace(/[\t\r\n]+/g, " ").trim(); };
         var num = function (v) { return v == null || v === "" ? "" : v; };
-        var support = policyCredit(policyFor(d, "assistant", m.type)), preceptor = policyCredit(policyFor(d, "preceptor", m.type));
-        rows.push([ti + 1, clean(term.semester), clean(course.code), clean(course.title), m.type, n[m.type], clean(titleOf(m, s.week)), clean(m.delivery || "In-person"), clean(m.location), s.week, clean(m.day), clean(m.start), clean(m.end), num(lengthOf(m)), num(m.groupSize), num(m.instructors), num(creditOf(m, d)), num(m.assistants == null ? 0 : m.assistants), num(support == null ? 1 : support), num(m.preceptors == null ? 0 : m.preceptors), m.preceptors ? num(preceptor == null ? 1 : preceptor) : "", clean(settingsOf(m).join(" or ")), clean(m.supervision), clean(m.note)]);
+        rows.push([ti + 1, clean(term.semester), clean(course.code), clean(course.title), m.type, n[m.type], clean(titleOf(m, s.week)), clean(m.delivery || "In-person"), clean(m.location), s.week, clean(m.day), clean(m.start), clean(m.end), num(lengthOf(m)), num(m.groupSize), num(m.instructors), "", num(m.assistants == null ? 0 : m.assistants), "", num(m.preceptors == null ? 0 : m.preceptors), "", clean(settingsOf(m).join(" or ")), clean(m.supervision), clean(m.note)]);
       });
     });
   });
   return rows;
 }
-/** Two lines are the same but for their weeks and their per-week titles. An empty value and a missing one are the same, except a workload credit: "not known" (null) is not "the policy's" (missing). */
+/** Two lines are the same but for their weeks and their per-week titles. An empty value and a missing one are the same. */
 function sameButWeeks(a, b) {
   var norm = function (m, k) {
     var v = m[k];
-    if (k === "credit") return v === undefined ? "policy" : v;
     if (k === "delivery") return v || "In-person";
     if (k === "assistants" || k === "preceptors") return v || 0;
     if (k === "out") return !!v;
     if (k === "settings" || k === "setting") return settingsOf(m).join("|");
     return v === undefined || v === "" ? null : v;
   };
-  var keys = {}; Object.keys(a).concat(Object.keys(b)).forEach(function (k) { if (k !== "weeks" && k !== "titles") keys[k] = 1; });
+  var keys = {}; Object.keys(a).concat(Object.keys(b)).forEach(function (k) { if (k !== "weeks" && k !== "titles" && k !== "credit") keys[k] = 1; });
   return Object.keys(keys).every(function (k) { return norm(a, k) === norm(b, k); });
 }
 /** Take one week out of a line so it can differ: returns the new one-week line (or the line itself when it has only that week). Its title goes with it. */
@@ -480,12 +429,6 @@ function tidy(course) {
 }
 /** The file Rosie reads: tab-separated, header first. */
 function toTSV(d) { return [HEADERS].concat(expand(d)).map(function (r) { return r.join("\t"); }).join("\n"); }
-/** The workload policy as its own record: one row per entry, with the credit each one works out to. */
-function policyTSV(d) {
-  var clean = function (v) { return v == null ? "" : String(v).replace(/[\t\r\n]+/g, " ").trim(); };
-  var counts = { instructor: "Instructor", assistant: "Support staff", preceptor: "Preceptor" };
-  return [POLICY_HEADERS].concat((d.workload || []).map(function (p) { var c = policyCredit(p); return [clean(p.who), counts[p.role] || clean(p.role), clean(p.appliesTo || "All"), clean(p.teachingHours), clean(p.workWeek), c == null ? "" : c, clean(p.maxHours), clean(p.source)]; })).map(function (r) { return r.join("\t"); }).join("\n");
-}
 /** What still stops a line from being complete: figures Rosie needs that it does not have. */
 function gapsOf(m, d) {
   var g = [];
@@ -493,13 +436,10 @@ function gapsOf(m, d) {
   if (lengthOf(m) == null) g.push("how long");
   if (!(m.groupSize > 0)) g.push("group size");
   if (m.instructors == null || m.instructors === "") g.push("instructors");
-  if (creditOf(m, d) == null && m.instructors !== 0) g.push("workload credit");
   return g;
 }
-/** Carry an older page's single teaching load into the workload policy list. */
+/** Bring an older saved page up to date: a single setting becomes a list of one. Dates and workload policy an older page held are left alone and not shown. */
 function upgrade(d) {
-  if (!d.workload) { d.workload = []; if (d.teachingHours > 0) d.workload.push({ who: "Full-time instructor", role: "instructor", appliesTo: "All", teachingHours: d.teachingHours, workWeek: d.workWeek || 40, source: d.loadSource || "" }); }
-  delete d.teachingHours; delete d.workWeek; delete d.loadSource;
   (d.terms || []).forEach(function (t) { (t.courses || []).forEach(function (c) { (c.meetings || []).forEach(function (m) { if (m.setting && !m.settings) m.settings = [m.setting]; delete m.setting; }); }); });
   return d;
 }
@@ -509,14 +449,14 @@ function upgrade(d) {
   var data = upgrade(JSON.parse(document.getElementById("template-data").textContent));
   data.terms.forEach(function (t) { t.courses.forEach(tidy); });
   var app = document.getElementById("app");
-  var tab = "sessions", open = null, unfolded = [], shut = {};
+  var started = data.terms.some(function (t) { return t.courses.some(function (c) { return c.confirmed || (c.questions || []).some(function (q) { return (q.answer || "").trim(); }); }); });
+  var tab = started ? "sessions" : "primer", open = null, unfolded = [], shut = {};
   var TYPES = { Class: "Class", Lab: "Lab", Clinical: "Clinical and work-based" };
   var SETTINGS = ["Med-Surg", "Critical Care", "Emergency", "Operating Room", "Obstetrics", "Pediatrics", "Behavioral Health", "Long-Term Care", "Ambulatory Clinic", "Community Health", "Home Health", "Hospice", "Dialysis", "Endoscopy"];
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var clock = function (t) { var m = /^(\d{1,2}):(\d{2})$/.exec(t || ""); if (!m) return ""; var h = Number(m[1]); return ((h + 11) % 12 + 1) + (m[2] === "00" ? "" : ":" + m[2]) + (h >= 12 ? " pm" : " am"); };
   var span = function (m) { var len = lengthOf(m); return m.start && m.end ? clock(m.start).replace(/ (am|pm)$/, function (x, ap) { return clock(m.end).slice(-2) === ap ? "" : x; }) + "–" + clock(m.end) : len != null ? len + " hours" : ""; };
   var plural = function (n, one) { return n + " " + one + (n === 1 ? "" : "s"); };
-  var nice = function (iso) { if (!iso) return ""; var d = new Date(iso + "T00:00:00Z"); return ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getUTCMonth()] + " " + d.getUTCDate(); };
   var courses = function () { var out = []; data.terms.forEach(function (t, ti) { t.courses.forEach(function (c, ci) { out.push({ c: c, t: t, key: ti + "-" + ci }); }); }); return out; };
 
   function dots(n, cls, word) {
@@ -529,7 +469,6 @@ function upgrade(d) {
   /** One row: a session (weeks has one week) or a run of untitled weeks that are the same. */
   function row(term, m, weeks, id, isOpen) {
     var groups = groupsOf(m, data), gaps = gapsOf(m, data), one = weeks.length === 1, online = /online/i.test(m.delivery || "");
-    var date = one ? dateOf(term, weeks[0], m.day) : null, last = !one && weeks.length ? dateOf(term, weeks[weeks.length - 1], m.day) : null, first = !one && weeks.length ? dateOf(term, weeks[0], m.day) : null;
     var place = m.unit || (online ? "" : m.location) || "";
     var own = one ? (m.titles || {})[String(weeks[0])] || "" : "", alone = one && parseWeeks(m.weeks).length === 1, shown = own || (alone ? m.label || "" : "");
     var title = one ? "<input data-title='" + id + "' value=\"" + esc(shown) + "\" placeholder='Add a title for this session' aria-label='Session title'>"
@@ -540,7 +479,7 @@ function upgrade(d) {
     var staff = dots(m.instructors, "", "instructor") + dots(m.assistants, "a", "assistant") + dots(m.preceptors, "p", "preceptor");
     var grp = groups == null ? "" : "<b class='shifts'>" + plural(groups, "shift") + "</b>" + (one ? "" : " a week") + " · " + (m.out ? m.groupSize + " students at a time" : groups > 1 ? "groups of " + m.groupSize : "one group of " + m.groupSize);
     return "<div class='sess" + (isOpen ? " open" : "") + "' data-open='" + id + "'>" +
-      "<div class='wk'><b>" + (one ? "Week " + weeks[0] : weeks.length ? "Weeks " + esc(weeksText(weeks).replace(/-/g, "–")) : "Weeks?") + "</b>" + (date ? "<small>" + nice(date) + "</small>" : first ? "<small>" + nice(first) + " – " + nice(last) + "</small>" : "") + "</div>" +
+      "<div class='wk'><b>" + (one ? "Week " + weeks[0] : weeks.length ? "Weeks " + esc(weeksText(weeks).replace(/-/g, "–")) : "Weeks?") + "</b></div>" +
       "<div class='when'><b>" + esc(m.day ? DAY_NAMES[m.day] : online ? "Own time" : "No set day") + "</b><small>" + esc(span(m)) + "</small></div>" +
       "<div class='what'>" + title + (sub ? "<div class='sub'>" + sub + "</div>" : "") + "</div>" +
       "<div class='staff'>" + (staff || (m.instructors === 0 ? "<span>no instructor present</span>" : "")) + (grp ? "<span>" + grp + "</span>" : "") + "</div>" +
@@ -551,14 +490,13 @@ function upgrade(d) {
   function stepper(label, key, m) { var v = m[key] == null ? "" : m[key]; return "<label class='f'>" + label + "<span class='step'><button type='button' data-step='-1' data-for='" + key + "' aria-label='One fewer'>−</button><input data-k='" + key + "' type='number' step='0.25' min='0' value='" + v + "'><button type='button' data-step='1' data-for='" + key + "' aria-label='One more'>+</button></span></label>"; }
   var same = function (list) { return list.map(function (x) { return [x, x]; }); };
   function editor(m) {
-    var weeks = parseWeeks(m.weeks), clinical = m.type === "Clinical", pol = policyCredit(policyFor(data, "instructor", m.type));
+    var weeks = parseWeeks(m.weeks), clinical = m.type === "Clinical";
     return "<div class='edit'><h4>" + (weeks.length > 1 ? "Changing all " + weeks.length + " of these sessions <small>— to change one, press “show each week” first</small>" : weeks.length ? "Changing week " + weeks[0] + " only" : "A new session") + "</h4>" +
       field("Weeks", "weeks", m, "placeholder='1-7, 9'") + choice("Day", "day", m, [["", "No set day"]].concat(DAYS.map(function (d) { return [d, DAY_NAMES[d]]; }))) + field("Starts", "start", m, "type='time'") + field("Ends", "end", m, "type='time'") +
       field("Hours, if no clock time", "hours", m, "type='number' step='0.25' min='0'") + field("Most students in one group", "groupSize", m, "type='number' min='1'") +
       stepper("Instructors with each group", "instructors", m) + stepper("Assistants with each group", "assistants", m) + stepper("Preceptors with each group", "preceptors", m) +
       field(clinical ? "Site" : "Room or place", "location", m) + (clinical ? field("Unit or floor", "unit", m, "placeholder='4 West, 2nd floor…'") + choice("Who supervises there", "supervision", m, [["", "Not said"]].concat(same(["Instructor-led", "Preceptor-led", "Observation"]))) : choice("How", "delivery", m, same(["In-person", "Online — synchronous", "Online — asynchronous", "Hybrid", "HyFlex"]))) +
       field("Kind of session (optional)", "label", m, "placeholder='Check-off, Simulation…'") + choice("What it is", "type", m, [["Class", "Class"], ["Lab", "Lab"], ["Clinical", "Clinical or work-based"]]) +
-      "<label class='f'>Workload credit, if not the policy's<input data-k='credit' type='number' step='0.05' min='0' value='" + (m.credit == null ? "" : m.credit) + "' placeholder='" + (m.credit === undefined ? (pol == null ? "no policy yet" : pol + " (policy)") : "not known") + "'></label>" +
       (clinical ? "<label class='f tick wide'><input type='checkbox' data-k='out'" + (m.out ? " checked" : "") + "> Out-rotation: students leave their group for this</label>" : "") +
       (clinical ? "<div class='wide pick'><span>Settings this session may be placed in <small>— tick every one that would do</small></span><div>" + SETTINGS.concat(settingsOf(m).filter(function (x) { return SETTINGS.indexOf(x) < 0; })).map(function (x) { return "<button type='button' class='opt" + (settingsOf(m).indexOf(x) >= 0 ? " on" : "") + "' data-setting=\"" + esc(x) + "\">" + esc(x) + "</button>"; }).join("") + "<input data-k='otherSetting' placeholder='Another setting…' aria-label='Another setting'></div></div>" : "") +
       "<label class='f wide'>Note — what the source said<textarea data-k='note' rows='2'>" + esc(m.note || "") + "</textarea></label>" +
@@ -568,7 +506,7 @@ function upgrade(d) {
     var html = "<div class='top'><label><b>Class size</b> <input data-top='classSize' type='number' min='1' value='" + esc(data.classSize == null ? "" : data.classSize) + "'> " + esc(data.classSizeSource || "students starting together") + "</label>" +
       "<span>A <b>shift</b> is one session for one group.</span><span class='legend'><span><i class='dot'></i> instructor</span><span><i class='dot a'></i> assistant</span><span><i class='dot p'></i> preceptor</span><span>with each group</span></span></div>";
     data.terms.forEach(function (t, ti) {
-      html += "<h2>" + esc(t.name) + (t.semester ? " · " + esc(t.semester) : "") + (t.weeks ? " · " + t.weeks + " weeks" : "") + "<label>Week 1 starts <input type='date' data-starts='" + ti + "' value='" + esc(t.starts || "") + "'></label></h2>";
+      html += "<h2>" + esc(t.name) + (t.semester ? " · " + esc(t.semester) : "") + (t.weeks ? " · " + t.weeks + " weeks" : "") + "</h2>";
       t.courses.forEach(function (c, ci) {
         var key = ti + "-" + ci, h = courseHours(c), sh = courseShifts(c, data), cat = c.catalog || {}, total = (c.meetings || []).reduce(function (n, m) { return n + parseWeeks(m.weeks).length; }, 0);
         var sum = ["Class", "Lab", "Clinical"].filter(function (k) { return h[k] || cat[k]; }).map(function (k) { return k.toLowerCase() + " " + h[k] + " h" + (cat[k] != null && cat[k] !== h[k] ? " (catalog " + cat[k] + ")" : ""); }).join(" · ");
@@ -608,34 +546,39 @@ function upgrade(d) {
         if (DAYS.indexOf(m.day) < 0) { (cells[w + "|none"] = cells[w + "|none"] || []).push(ev); used.none = 1; } else { (cells[w + "|" + m.day] = cells[w + "|" + m.day] || []).push(ev); used[m.day] = 1; }
       }); }); });
       var cols = DAYS.filter(function (d) { return used[d] || DAYS.indexOf(d) < 5; }).concat(used.none ? ["none"] : []);
-      html += "<h2>" + esc(t.name) + (t.semester ? " · " + esc(t.semester) : "") + "<label>Week 1 starts <input type='date' data-starts='" + ti + "' value='" + esc(t.starts || "") + "'></label></h2><div class='cal'><table><tr><th>Week</th>" + cols.map(function (d) { return "<th>" + (d === "none" ? "No set day" : DAY_NAMES[d]) + "</th>"; }).join("") + "</tr>";
+      html += "<h2>" + esc(t.name) + (t.semester ? " · " + esc(t.semester) : "") + "</h2><div class='cal'><table><tr><th>Week</th>" + cols.map(function (d) { return "<th>" + (d === "none" ? "No set day" : DAY_NAMES[d]) + "</th>"; }).join("") + "</tr>";
       for (var w = 1; w <= maxWeek; w++) {
-        var mon = dateOf(t, w, "Mon");
-        html += "<tr><td class='wkc'>Week " + w + (mon ? "<small>" + nice(mon) + "</small>" : "") + "</td>" + cols.map(function (d) {
+        html += "<tr><td class='wkc'>Week " + w + "</td>" + cols.map(function (d) {
           var evs = (cells[w + "|" + d] || []).sort(function (a, b) { return (minutes(a.m.start) || 0) - (minutes(b.m.start) || 0); });
           return "<td>" + evs.map(function (e) { var title = titleOf(e.m, e.w); return "<button class='ev " + e.m.type + "' data-go='" + e.id + "'><b>" + esc(e.c.code) + " · " + esc(e.m.type === "Clinical" ? "Clinical" : e.m.type) + "</b>" + (title ? esc(title) + "<br>" : "") + "<span>" + esc(span(e.m)) + (shiftsOf(e.m, data) != null ? " · " + plural(shiftsOf(e.m, data), "shift") : "") + "</span></button>"; }).join("") + "</td>";
         }).join("") + "</tr>";
       }
       html += "</table></div>";
     });
-    return "<p class='note'>Every session of every course, week by week. Click one to open it.</p>" + html;
+    return "<p class='note'>Every session of every course, by week of the term and day of the week. No dates: the same pattern is used every time the program runs. Click a session to open it.</p>" + html;
   }
-  function policyTab() {
-    var html = "<p class='note'>How this provider counts workload, written down once and kept apart from the schedule. Each session takes its credit from the matching line here, unless the session says otherwise.</p>";
-    (data.workload || []).forEach(function (p, i) {
-      var c = policyCredit(p), stated = typeof p.credit === "number", opt = function (list, v) { return list.map(function (o) { return "<option value='" + o[0] + "'" + (v === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join(""); };
-      var f = function (label, k, attrs, v) { return "<label class='f'>" + label + "<input data-p='" + i + "' data-k='" + k + "' " + attrs + " value=\"" + esc(v == null ? "" : v) + "\"></label>"; };
-      html += "<section class='pol'><div class='pol-top'><i class='dot " + (p.role === "assistant" ? "a" : p.role === "preceptor" ? "p" : "") + "'></i><input class='pol-who' data-p='" + i + "' data-k='who' value=\"" + esc(p.who || "") + "\" placeholder='Who this is for — Full-time instructor, Adjunct…' aria-label='Who this line is for'>" +
-        "<div class='pol-credit'>" + (c == null ? "<b class='gap'>not known</b>" : "<b>" + c + "</b> work hours") + "<small>credited for each teaching hour" + (c != null && !stated ? " · " + p.workWeek + " ÷ " + p.teachingHours : "") + "</small></div>" +
-        "<button class='btn small quiet' data-pdel='" + i + "' aria-label='Remove this line'>Remove</button></div><div class='pol-grid'>" +
-        "<label class='f'>Counts as<select data-p='" + i + "' data-k='role'>" + opt([["instructor", "Instructor"], ["assistant", "Assistant or other support staff"], ["preceptor", "Preceptor at the site"]], p.role) + "</select></label>" +
-        "<label class='f'>Applies to<select data-p='" + i + "' data-k='appliesTo'>" + opt([["All", "All sessions"], ["Class", "Class sessions only"], ["Lab", "Lab sessions only"], ["Clinical", "Clinical sessions only"]], p.appliesTo || "All") + "</select></label>" +
-        f("Teaching hours in a full week", "teachingHours", "type='number' min='0' step='0.5'", p.teachingHours) + f("Hours in the work week", "workWeek", "type='number' min='0' step='0.5'", p.workWeek) +
-        f("Or a stated credit per teaching hour", "credit", "type='number' min='0' step='0.05' placeholder='worked out from the two before'", stated ? p.credit : "") + f("Most teaching hours in a week", "maxHours", "type='number' min='0' step='0.5'", p.maxHours) +
-        "<label class='f wide'>What the policy says, and where it is from<textarea data-p='" + i + "' data-k='source' rows='2' placeholder='In the provider&#39;s words, with the document and its date'>" + esc(p.source || "") + "</textarea></label></div></section>";
-    });
-    return html + "<p style='margin-top:12px;display:flex;gap:8px'><button class='btn' data-padd='1'>+ Add a line</button><button class='btn' data-pdown='1'>Download the workload policy</button></p>" +
-      (policyFor(data, "instructor", "Class") ? "" : "<p class='note' style='color:#b3261e'>No instructor line yet: sessions will show “workload credit” as still needed.</p>");
+  function primerTab() {
+    var all = courses(), sessions = 0, shifts = 0; all.forEach(function (x) { (x.c.meetings || []).forEach(function (m) { sessions += parseWeeks(m.weeks).length; }); var s = courseShifts(x.c, data); shifts += s.Class + s.Lab + s.Clinical; });
+    var why = [
+      ["Week of the term, not a date", "The order of things is what matters: the lab weeks come before the clinical weeks, the check-off is in week 7. Dates change every year; the pattern does not. One template is reused each time the program runs."],
+      ["Day and time", "Two sessions at the same time need two rooms and two instructors. A session's length is its clock window, so the hours add up to what students actually sit, not what the catalog rounds to."],
+      ["Group size", "The single most important number. A class of 40 in groups of 10 is four shifts; in groups of 8 it is five. Every room, instructor and placement is counted from it."],
+      ["People with each group", "How many instructors, assistants and preceptors one group needs for that session — not who they are. A check-off day with two instructors and two assistants is a different need from an ordinary lab."],
+      ["Settings a clinical session may be placed in", "List every kind of unit or site that would do. One eligible setting means few places a shift can go; three means many. It decides how hard the clinical days are to place."],
+      ["Out-rotations", "Days when students leave their group for another setting, often two at a time with a nurse there. They are easy to leave out and they add up to a lot of shifts."],
+      ["Session titles", "So you and your colleagues recognize each session at a glance and can tell when one is missing or in the wrong week."],
+    ];
+    return "<div class='primer'>" +
+      "<section class='pcard lead'><h3 class='ph'>What we are asking you to do</h3><p>This page describes how <b>" + esc(data.program) + "</b> runs, session by session, as we understood it from what you gave us. Please check it against how you actually run the program.</p>" +
+      "<ol class='steps'><li><b>Read each course.</b> Every row is one session, or a run of weeks that are the same.</li><li><b>Fix what is wrong.</b> Click a row to change it. Type a title straight into a row.</li><li><b>Answer the yellow questions.</b> They are the things we had to assume.</li><li><b>Tick “Looks right”</b> on each course, then press <b>Save my changes</b> and send the page back.</li></ol>" +
+      "<p class='muted'>" + all.length + " course" + (all.length === 1 ? "" : "s") + " · " + sessions + " sessions · " + shifts + " shifts at a class of " + esc(data.classSize == null ? "?" : data.classSize) + "</p><p><button class='btn primary' data-start='1'>Go to the sessions</button></p></section>" +
+      "<section class='pcard'><h3 class='ph'>What this is for</h3><p>From this description a planning tool works out what the program needs to run at a given class size — how many shifts, rooms, instructors and clinical placements, week by week — and what changes if the class grows. The answer can only be as right as this description.</p></section>" +
+      "<section class='pcard'><h3 class='ph'>Why session by session</h3><p>A catalog says a course has “three lab hours a week”. It does not say the lab runs in groups of 10, for seven weeks, with a second instructor on check-off day and a simulation in week 8. Each of those facts changes how many rooms and people are needed. Totals and averages hide exactly the things that decide the answer, so we ask for the sessions themselves.</p>" +
+      "<div class='demo'><div class='sess' style='cursor:default'><div class='wk'><b>Week 7</b></div><div class='when'><b>Tuesday</b><small>9 am–12 pm</small></div><div class='what'><span class='run' style='color:var(--ink)'>Skills check-off</span><div class='sub'><span>Skills lab</span></div></div><div class='staff'><span class='ppl'><i class='dot'></i><i class='dot'></i><b>2</b></span><span class='ppl'><i class='dot a'></i><i class='dot a'></i><b>2</b></span><span><b class='shifts'>4 shifts</b> · groups of 10</span></div><div></div></div>" +
+      "<p class='muted'>One row: when it happens, what it is, where, the people with each group (<i class='dot'></i> instructor, <i class='dot a'></i> assistant, <i class='dot p'></i> preceptor), and how many shifts it takes.</p></div></section>" +
+      "<section class='pcard'><h3 class='ph'>Why each piece matters</h3><dl class='why'>" + why.map(function (w) { return "<dt>" + w[0] + "</dt><dd>" + w[1] + "</dd>"; }).join("") + "</dl></section>" +
+      "<section class='pcard'><h3 class='ph'>What we do not need here</h3><ul class='plain'><li><b>Dates.</b> Weeks of the term and days of the week only.</li><li><b>Names of instructors, or their workload.</b> This says how many people a session needs. Who they are, and the workload rules that apply to each of them, comes later, when sessions are assigned.</li><li><b>Anything about individual students.</b></li></ul></section>" +
+      "<section class='pcard'><h3 class='ph'>If you do not know something</h3><p>Leave it empty. A blank shows as <span class='chip need'>Still needed</span> and gets followed up; a guess looks like a fact and gets planned on. If two sources disagree, say so in the session's note.</p></section></div>";
   }
   function render() {
     var all = courses(), done = all.filter(function (x) { return x.c.confirmed; }).length;
@@ -643,7 +586,7 @@ function upgrade(d) {
     document.getElementById("progress-text").textContent = done + " of " + all.length + " courses checked" + (asks ? " · " + answered + " of " + asks + " questions answered" : "");
     document.getElementById("progress-fill").style.width = (all.length + asks ? ((done + answered) / (all.length + asks)) * 100 : 0) + "%";
     Array.prototype.forEach.call(document.querySelectorAll("#tabs button"), function (b) { b.className = b.dataset.tab === tab ? "on" : ""; });
-    app.innerHTML = "<h1>" + esc(data.program) + "</h1><p class='lede'>" + esc(data.provider) + (data.credential ? " · " + esc(data.credential) : "") + (data.prepared ? " · " + esc(data.prepared) : "") + "</p>" + (tab === "calendar" ? calendarTab() : tab === "policy" ? policyTab() : sessionsTab());
+    app.innerHTML = "<h1>" + esc(data.program) + "</h1><p class='lede'>" + esc(data.provider) + (data.credential ? " · " + esc(data.credential) : "") + (data.prepared ? " · " + esc(data.prepared) : "") + "</p>" + (tab === "calendar" ? calendarTab() : tab === "primer" ? primerTab() : sessionsTab());
   }
   var find = function (id) { var p = id.split("-").map(Number), c = data.terms[p[0]].courses[p[1]]; return { c: c, m: c.meetings[p[2]], week: p[3], key: p[0] + "-" + p[1] }; };
   function closeEditor() { if (open) { tidy(open.c); open = null; } }
@@ -653,7 +596,7 @@ function upgrade(d) {
     if (pick && open) { var cur = settingsOf(open.m), name = pick.dataset.setting, at = cur.indexOf(name); if (at >= 0) cur.splice(at, 1); else cur.push(name); if (cur.length) open.m.settings = cur; else delete open.m.settings; delete open.m.setting; render(); return; }
     var step = e.target.closest("[data-step]");
     if (step && open) { var k = step.dataset.for; open.m[k] = Math.max(0, r2((Number(open.m[k]) || 0) + Number(step.dataset.step))); render(); return; }
-    var t = e.target.closest("[data-confirm],[data-unfold],[data-open],[data-close],[data-remove],[data-add],[data-shut],[data-go],[data-padd],[data-pdel],[data-pdown]"); if (!t) return;
+    var t = e.target.closest("[data-confirm],[data-unfold],[data-open],[data-close],[data-remove],[data-add],[data-shut],[data-go],[data-start]"); if (!t) return;
     if (e.target.closest("input,select,textarea") && !t.matches("[data-remove],[data-close]")) return;
     if (e.target.closest(".edit") && !t.matches("[data-close],[data-remove]")) return;
     if (t.dataset.confirm) { var c = find(t.dataset.confirm).c; c.confirmed = !c.confirmed; }
@@ -664,23 +607,18 @@ function upgrade(d) {
     else if (t.dataset.add) { closeEditor(); var a = find(t.dataset.add).c, fresh = { type: t.dataset.type, weeks: "", instructors: 1 }; if (t.dataset.type === "Clinical") fresh.location = "Clinical site"; a.meetings = a.meetings || []; a.meetings.push(fresh); open = { c: a, m: fresh }; shut[t.dataset.add] = false; }
     else if (t.dataset.shut) shut[t.dataset.shut] = !shut[t.dataset.shut];
     else if (t.dataset.go) { tab = "sessions"; shut[find(t.dataset.go).key] = false; openSession(t.dataset.go); render(); var el = app.querySelector(".sess.open"); if (el) el.scrollIntoView({ block: "center" }); return; }
-    else if (t.dataset.padd) data.workload.push({ who: "", role: "instructor", appliesTo: "All" });
-    else if (t.dataset.pdel) data.workload.splice(Number(t.dataset.pdel), 1);
-    else if (t.dataset.pdown) { show("The workload policy", "One row for each line of the policy. Keep it with the template; Rosie's workload settings are filled in from it.", policyTSV(data), " - workload policy.tsv"); return; }
+    else if (t.dataset.start) { tab = "sessions"; render(); window.scrollTo(0, 0); return; }
     render();
   });
   app.addEventListener("change", function (e) {
     var el = e.target, v = el.value;
     if (el.dataset.top) { data[el.dataset.top] = v === "" ? null : Number(v); render(); return; }
-    if (el.dataset.starts != null) { var t = data.terms[Number(el.dataset.starts)]; if (v) t.starts = v; else delete t.starts; render(); return; }
     if (el.dataset.answer) { var p = el.dataset.answer.split("-").map(Number); data.terms[p[0]].courses[p[1]].questions[p[2]].answer = v; render(); return; }
     if (el.dataset.title) { var x = find(el.dataset.title), wk = String(x.week != null ? x.week : parseWeeks(x.m.weeks)[0]); x.m.titles = x.m.titles || {}; if (parseWeeks(x.m.weeks).length === 1 && !x.m.titles[wk]) delete x.m.label; if (v.trim()) x.m.titles[wk] = v.trim(); else delete x.m.titles[wk]; if (!Object.keys(x.m.titles).length) delete x.m.titles; render(); return; }
-    if (el.dataset.p != null) { var pol = data.workload[Number(el.dataset.p)], k = el.dataset.k; if (["teachingHours", "workWeek", "credit", "maxHours"].indexOf(k) >= 0) { if (v === "") delete pol[k]; else pol[k] = Number(v); } else pol[k] = v; render(); return; }
     if (!open || !el.dataset.k || !el.closest(".edit")) return;
     var m = open.m, key = el.dataset.k, numeric = ["hours", "groupSize", "instructors", "assistants", "preceptors"].indexOf(key) >= 0;
     if (key === "otherSetting") { var add = v.trim(), have = settingsOf(m); if (add && have.indexOf(add) < 0) { have.push(add); m.settings = have; delete m.setting; } render(); return; }
     if (key === "out") { if (el.checked) m.out = true; else delete m.out; }
-    else if (key === "credit") { if (v === "") { if (m.credit != null) delete m.credit; } else m.credit = Number(v); }
     else if (numeric) { if (v === "") delete m[key]; else m[key] = Number(v); }
     else if (v === "" || (key === "delivery" && v === "In-person")) delete m[key]; else m[key] = v;
     render();
